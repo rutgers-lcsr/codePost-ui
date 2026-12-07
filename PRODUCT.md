@@ -31,7 +31,7 @@ codePost began as the codepost.io commercial service. Rutgers took over the code
 
 - Autograding: tests run on every submission in Docker sandboxes; Python and R environments are detected from instructor files and rebuilt automatically; partial credit; an in-browser shell.
 - Code review: inline comments on code, Jupyter notebooks and PDFs; shared rubrics; anonymous grading; regrade requests.
-- Quizzes: understanding-check questions generated from each student's own submission, reviewed by the instructor before students see them, with Safe Exam Browser lockdown and per-student accommodations. The instructor is the author; students never see that AI was involved.
+- Quizzes: understanding-check questions generated from each student's own submission, reviewed by the instructor before students see them, with Safe Exam Browser lockdown and per-student accommodations. The instructor is the author and answers for every question; questions are not labeled by how they were drafted, and disclosing AI use to students is the instructor's call.
 - AI and agents: AI-assisted grading suggestions, and an MCP endpoint that lets an instructor manage a course from Claude. Students appear to the agent as pseudonyms, and destructive operations need a human approval.
 - Programmatic access: REST API, Python and TypeScript SDKs, webhooks.
 - Organizations, sections, rosters, gradebook, audit log.
