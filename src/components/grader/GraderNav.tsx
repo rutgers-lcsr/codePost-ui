@@ -9,14 +9,12 @@ import {
   MessageOutlined,
   ProfileOutlined,
   PushpinOutlined,
-  TrophyOutlined,
 } from '@ant-design/icons';
 
 import { Menu } from 'antd';
 
 import { Link, useLocation } from 'react-router';
 
-import { CLIENT_URL } from '../../config';
 
 import { useCourseCapabilities } from '../../stores/usePermissionsStore';
 import { LOCAL_SETTINGS } from '../utils/LocalSettings';
@@ -53,13 +51,6 @@ const GraderNav: React.FC<IProps> = (props) => {
   // Every index redirects to the remembered assignment; a sidebar click means "show me
   // the panel", so it forgets it first (a link that carries the assignment re-stores it).
   const forgetAssignment = () => LOCAL_SETTINGS.defaultAssignment.setter(0);
-
-  const openLink = (url: string) => {
-    const w = window.open(url, '_blank');
-    if (w) {
-      w.focus();
-    }
-  };
 
   const getDefaultSelectedKeys = () => {
     const routes = ['my_submissions', 'my_sections', 'all_submissions', 'regrades', 'rubrics', 'quizzes'];
@@ -160,20 +151,6 @@ const GraderNav: React.FC<IProps> = (props) => {
       key: 'docs',
       icon: <PushpinOutlined />,
       label: <Link to="/docs">Docs</Link>,
-    },
-    {
-      key: 'scholarship',
-      icon: <TrophyOutlined />,
-      label: 'CS Education Scholarship',
-      style: {
-        whiteSpace: 'normal',
-        height: 'auto',
-        lineHeight: 1.4,
-        display: 'flex',
-        alignItems: 'center',
-        fontSize: 13,
-      } as React.CSSProperties,
-      onClick: () => openLink(`${CLIENT_URL}/scholarships/computer-science-education`),
     },
   ];
 

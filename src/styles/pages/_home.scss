@@ -1,0 +1,300 @@
+/* Copyright © 2026 Rutgers, the State University of New Jersey. All rights reserved except as defined by the Rutgers Non-Commercial License, included with this software. */
+// The signed-out homepage (src/components/landing/home/Home.tsx).
+.home {
+  $ink: rgba(0, 0, 0, 0.8);
+  $ink-heading: rgba(0, 0, 0, 0.9);
+  $ink-secondary: rgba(0, 0, 0, 0.6);
+  $line: rgba(0, 0, 0, 0.2);
+  $green: #198665;
+  $green-deep: #0d7354;
+  $gutter: clamp(20px, 5.5vw, 80px);
+  $display: 'Fraunces', Georgia, serif;
+
+  height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #fff;
+  color: $ink;
+  font-size: 16px;
+  line-height: 1.55;
+
+  ::selection {
+    background: #d3f2e7;
+  }
+
+  a:focus-visible {
+    outline: 2px solid $green-deep;
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  h1,
+  h2 {
+    margin: 0;
+    font-family: $display;
+    font-weight: 300;
+    color: $ink-heading;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0;
+    max-width: 62ch;
+  }
+
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding: 20px $gutter;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  }
+
+  &__nav,
+  &__account {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px clamp(16px, 3vw, 40px);
+
+    a {
+      color: $ink;
+      font-weight: 500;
+
+      &:hover {
+        color: $green-deep;
+      }
+    }
+  }
+
+  &__wordmark {
+    font-size: 26px;
+    font-weight: 400 !important;
+    letter-spacing: -0.3px;
+    color: $ink-heading !important;
+  }
+
+  &__button {
+    display: inline-block;
+    padding: 9px 22px;
+    border-radius: 4px;
+    background: $green;
+    color: #fff !important;
+    font-weight: 600 !important;
+
+    &:hover {
+      background: $green-deep;
+    }
+
+    &--large {
+      padding: 13px 32px;
+      font-size: 18px;
+    }
+  }
+
+  // A text link that leads somewhere: deep green, with an arrow that moves on hover.
+  &__more {
+    color: $green-deep;
+    font-weight: 600;
+    text-underline-offset: 4px;
+
+    &::after {
+      content: '\2192';
+      display: inline-block;
+      margin-left: 6px;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    &:hover {
+      color: $green-deep;
+      text-decoration: underline;
+
+      &::after {
+        transform: translateX(4px);
+      }
+    }
+  }
+
+  &__hero {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: clamp(40px, 6vw, 72px) $gutter clamp(40px, 5vw, 64px);
+
+    h1 {
+      max-width: 16ch;
+      font-size: clamp(38px, 5.4vw, 68px);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      font-size: clamp(17px, 1.5vw, 20px);
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 28px;
+
+    .home__more {
+      font-size: 18px;
+    }
+  }
+
+  &__chapters {
+    padding: 0 $gutter;
+  }
+
+  &__chapter {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+    gap: clamp(24px, 5vw, 72px);
+    padding: clamp(28px, 4vw, 48px) 0;
+    border-top: 1px solid $line;
+
+    h2 {
+      font-size: clamp(28px, 3vw, 38px);
+      line-height: 1.15;
+    }
+
+  }
+
+  // A 2:1 window onto a full-size docs screenshot; Home.tsx positions the image inside it.
+  &__shot {
+    position: relative;
+    aspect-ratio: 2 / 1;
+    overflow: hidden;
+    border: 1px solid $line;
+    border-radius: 8px;
+    background: #f2f2f2;
+
+    img {
+      position: absolute;
+      max-width: none;
+      height: auto;
+    }
+  }
+
+  &__chapterText {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  &__band {
+    margin-top: clamp(16px, 3vw, 40px);
+    background: #f2f2f2;
+  }
+
+  &__bandInner {
+    padding: clamp(40px, 5vw, 64px) $gutter;
+  }
+
+  &__split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(32px, 5vw, 72px);
+
+    > div {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    h2 {
+      font-size: 28px;
+    }
+  }
+
+  &__releases {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    span {
+      display: inline-block;
+      min-width: 60px;
+      color: $ink-secondary;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__command {
+    max-width: 100%;
+    margin: 0;
+    padding: 14px 18px;
+    overflow-x: auto;
+    border-radius: 8px;
+    background: #1b1b1b;
+    color: #fff;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 14px;
+  }
+
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 32px;
+  }
+
+  &__history {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: clamp(40px, 5vw, 64px) $gutter;
+
+    h2 {
+      font-size: 28px;
+    }
+
+    p {
+      color: $ink-secondary;
+    }
+
+    // Keep the carousel's arrows clear of the quote.
+    .swiper {
+      padding-inline: 56px;
+    }
+  }
+
+  &__logos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px clamp(28px, 4vw, 56px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    img {
+      width: auto;
+      height: 34px;
+      filter: grayscale(1);
+      opacity: 0.8;
+    }
+  }
+
+  @media (max-width: 760px) {
+    &__chapter,
+    &__split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__more::after {
+      transition: none;
+    }
+  }
+}

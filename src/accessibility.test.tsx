@@ -19,14 +19,13 @@ import CodeConsole from './features/code-review/CodeConsole';
 import DemoLanding from './features/code-review/DemoLanding';
 
 // Marketing Page Imports
-import Landing from './components/landing/LandingABTest';
+import Landing from './components/landing/home/Home';
 import { AllTestimonials } from './components/landing/Testimonial';
 import AboutUs from './components/pre-auth/AboutUs';
 import AutograderDetail from './components/pre-auth/AutograderDetail';
 import FAQs from './components/pre-auth/FAQs';
 import IntegrationsPage from './components/pre-auth/IntegrationsPage';
 import PrivacyPolicy from './components/pre-auth/PrivacyPolicy';
-import Scholarship from './components/pre-auth/Scholarship';
 import { SignUpManager } from './components/pre-auth/SignUpManager';
 import TermsOfService from './components/pre-auth/TermsOfService';
 import WhyUse from './components/pre-auth/WhyUse';
@@ -237,7 +236,6 @@ describe('Accessibility', () => {
       { name: 'FAQs', component: <FAQs isLoggedIn={false} /> },
       { name: 'IntegrationsPage', component: <IntegrationsPage isLoggedIn={false} /> },
       { name: 'PrivacyPolicy', component: <PrivacyPolicy isLoggedIn={false} /> },
-      { name: 'Scholarship', component: <Scholarship isLoggedIn={false} /> },
       { name: 'SignUpManager', component: <SignUpManager /> },
       { name: 'TermsOfService', component: <TermsOfService isLoggedIn={false} /> },
       { name: 'WhyUse', component: <WhyUse isLoggedIn={false} /> },

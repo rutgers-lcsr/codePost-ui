@@ -41,7 +41,6 @@ import {
   PushpinOutlined,
   ApiOutlined,
   HistoryOutlined,
-  TrophyOutlined,
   DisconnectOutlined,
   UserDeleteOutlined,
   MailOutlined,
@@ -2263,12 +2262,6 @@ const DemoAdminNav: React.FC<{ activeKey: string; onSelect: (key: string) => voi
           { key: 'docs', icon: <PushpinOutlined />, label: 'Docs' },
           { key: 'api-reference', icon: <ApiOutlined />, label: 'API Reference' },
           { key: 'changelog', icon: <HistoryOutlined />, label: 'Changelog' },
-          {
-            key: 'scholarship',
-            icon: <TrophyOutlined />,
-            label: 'Scholarship',
-            style: { whiteSpace: 'normal', height: 'auto', lineHeight: 1.4, display: 'flex', alignItems: 'center' },
-          },
         ]}
       />
       {!collapsed && (

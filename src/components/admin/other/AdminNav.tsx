@@ -14,14 +14,12 @@ import {
   SettingOutlined,
   TableOutlined,
   TeamOutlined,
-  TrophyOutlined,
 } from '@ant-design/icons';
 
 import { Menu } from 'antd';
 
 import { Link, useLocation } from 'react-router';
 
-import { CLIENT_URL } from '../../../config';
 import { useCourseCapabilities } from '../../../stores/usePermissionsStore';
 
 interface IAdminNavProps {
@@ -315,12 +313,6 @@ const AdminNav: React.FC<IAdminNavProps> = (props) => {
                 key: 'changelog',
                 icon: <HistoryOutlined />,
                 label: <Link to="/docs/changelog">Changelog</Link>,
-              },
-              {
-                key: 'scholarship',
-                icon: <TrophyOutlined />,
-                label: 'Scholarship',
-                onClick: () => openLink(`${CLIENT_URL}/scholarships/computer-science-education`),
               },
             ],
           },

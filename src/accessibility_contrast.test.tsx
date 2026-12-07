@@ -11,7 +11,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import IndexManager from './components/pre-auth/IndexManager';
 import CreateSignup from './components/pre-auth/CreateSignup';
 import ForgotPasswordForm from './components/pre-auth/ForgotPasswordForm';
-import Landing from './components/landing/LandingABTest';
+import Landing from './components/landing/home/Home';
 import AboutUs from './components/pre-auth/AboutUs';
 import Student from './components/student/Student';
 

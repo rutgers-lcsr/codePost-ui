@@ -44,7 +44,6 @@ import {
   PushpinOutlined,
   SettingOutlined,
   TeamOutlined,
-  TrophyOutlined,
   UserSwitchOutlined,
 } from '@ant-design/icons';
 
@@ -1230,19 +1229,6 @@ const DemoGrader: React.FC = () => {
         key: 'docs',
         icon: <PushpinOutlined />,
         label: 'Docs',
-      },
-      {
-        key: 'scholarship',
-        icon: <TrophyOutlined />,
-        label: 'CS Education Scholarship',
-        style: {
-          whiteSpace: 'normal',
-          height: 'auto',
-          lineHeight: 1.4,
-          display: 'flex',
-          alignItems: 'center',
-          fontSize: 13,
-        },
       },
     ];
 

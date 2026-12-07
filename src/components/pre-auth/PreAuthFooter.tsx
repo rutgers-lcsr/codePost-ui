@@ -1,8 +1,6 @@
 // Copyright © 2026 Rutgers, the State University of New Jersey. All rights reserved except as defined by the Rutgers Non-Commercial License, included with this software.
 import { Link } from 'react-router';
 
-import { Popover } from 'antd';
-
 import useWindowSize from '../core/useWindowSize';
 
 const PreAuthFooter = () => {
@@ -19,18 +17,6 @@ const PreAuthFooter = () => {
 
   // We need some horitzontal padding on mobile to make sure the intercom button doesn't block the terms
   const bottomPadding = windowSize.width < breakpoint ? 0 : 0;
-
-  const content = (
-    <div style={{ textAlign: 'center' }}>
-      <img
-        alt="snapcode"
-        src="https://codepost-videos.s3.us-east-2.amazonaws.com/snapcode.png"
-        height="144"
-        width="144"
-        style={{ cursor: 'pointer' }}
-      />
-    </div>
-  );
 
   return (
     <div
@@ -53,26 +39,6 @@ const PreAuthFooter = () => {
           align-items-center justify-content-space-between flex-direction-${flexDirection}`}
       >
         <span style={{ fontSize: 24, fontWeight: 600, textAlign: logoTextAlign }}>
-          <Popover content={content}>
-            <button
-              type="button"
-              style={{
-                background: 'none',
-                border: 'none',
-                padding: 0,
-                marginRight: '20px',
-                cursor: 'pointer',
-              }}
-              aria-label="View snapcode"
-            >
-              <img
-                alt="snapcode"
-                src="https://codepost-videos.s3.us-east-2.amazonaws.com/snapcode_dark.png"
-                height="24"
-                width="24"
-              />
-            </button>
-          </Popover>{' '}
           codePost
         </span>
         <span style={{ marginTop: 6, ...mobileFlexStyle }}>
@@ -84,13 +50,6 @@ const PreAuthFooter = () => {
           </Link>{' '}
           <Link className="text-link" style={{ fontSize: 17, paddingLeft: 8, paddingRight: 8 }} to="/changelog">
             Changelog
-          </Link>{' '}
-          <Link
-            className="text-link"
-            style={{ fontSize: 17, paddingLeft: 8, paddingRight: 8 }}
-            to="/scholarships/computer-science-education"
-          >
-            Scholarship
           </Link>{' '}
           <Link className="text-link" style={{ fontSize: 17, paddingLeft: 8, paddingRight: 8 }} to="/terms">
             Terms
