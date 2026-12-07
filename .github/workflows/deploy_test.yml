@@ -1,0 +1,60 @@
+# Deploy Development with Docker (UI)
+#
+# Triggers automatically on every push to main. Deploys the latest commit
+# to the development environment. Runs tests first via test_codepost_ui.yml.
+#
+# Related workflows:
+#   - test_codepost_ui.yml runs CI on the same branches
+#   - deploy_production.yml is triggered manually for production releases
+#
+# Runner: development-ui
+
+name: Deploy Test with Docker
+
+on:
+  push:
+    branches: [test]
+
+concurrency:
+  group: deploy-test
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    needs: [tests]
+    environment: test 
+    runs-on: test-ui
+    env:
+      REACT_APP_API_URL: ${{ vars.REACT_APP_API_URL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Certs
+        run: |
+          HOSTNAME=$(hostname)
+          cp -rflT /etc/letsencrypt/live/$HOSTNAME/ certs/
+
+      - name: Create .env file
+        run: |
+          cat <<EOF > .env
+          REACT_APP_API_URL=${{ vars.REACT_APP_API_URL }}
+          EOF
+
+      - name: Build container
+        run: |
+          docker compose build --pull
+
+      - name: Deploy container
+        run: |
+          docker compose up -d --remove-orphans --wait --wait-timeout 180
+
+      - name: Remove docker artifacts
+        run: |
+          docker system prune -f
+
+      - name: Notify deployment success
+        run: echo "Deployment to test UI server successful!"
+
+  tests:
+    uses: ./.github/workflows/test_codepost_ui.yml
