@@ -21,7 +21,6 @@ import DemoLanding from './features/code-review/DemoLanding';
 // Marketing Page Imports
 import Landing from './components/landing/home/Home';
 import { AllTestimonials } from './components/landing/Testimonial';
-import AboutUs from './components/pre-auth/AboutUs';
 import AutograderDetail from './components/pre-auth/AutograderDetail';
 import FAQs from './components/pre-auth/FAQs';
 import IntegrationsPage from './components/pre-auth/IntegrationsPage';
@@ -231,7 +230,6 @@ describe('Accessibility', () => {
   describe('Marketing Pages', () => {
     const marketingPages = [
       { name: 'Landing', component: <Landing /> },
-      { name: 'AboutUs', component: <AboutUs isLoggedIn={false} /> },
       { name: 'AutograderDetail', component: <AutograderDetail isLoggedIn={false} /> },
       { name: 'FAQs', component: <FAQs isLoggedIn={false} /> },
       { name: 'IntegrationsPage', component: <IntegrationsPage isLoggedIn={false} /> },

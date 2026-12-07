@@ -12,7 +12,6 @@ import IndexManager from './components/pre-auth/IndexManager';
 import CreateSignup from './components/pre-auth/CreateSignup';
 import ForgotPasswordForm from './components/pre-auth/ForgotPasswordForm';
 import Landing from './components/landing/home/Home';
-import AboutUs from './components/pre-auth/AboutUs';
 import Student from './components/student/Student';
 
 import { mockCourse, mockUser as mockUserBase } from './test-utils';
@@ -112,19 +111,6 @@ describe.sequential('Color Contrast Accessibility', () => {
     }
     expect(results.violations).toHaveLength(0);
   }, 60000);
-
-  it('should have no contrast violations on AboutUs page', async () => {
-    const { container } = render(
-      <MemoryRouter>
-        <AboutUs isLoggedIn={false} />
-      </MemoryRouter>,
-    );
-    const results = await axe(container, contrastConfig);
-    if (results.violations.length > 0) {
-      console.log('Contrast violations on AboutUs:', JSON.stringify(results.violations, null, 2));
-    }
-    expect(results.violations).toHaveLength(0);
-  }, 30000);
 
   it('should have no contrast violations on Student Console', async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });

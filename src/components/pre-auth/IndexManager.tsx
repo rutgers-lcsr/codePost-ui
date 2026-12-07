@@ -28,7 +28,6 @@ const AsyncLanding = React.lazy(() => import('../landing/home/Home'));
 const AsyncDocs = React.lazy(() => import('../docs/DocsPage'));
 // Marketing/legal pages are route-scoped and rarely visited — keep them (and their
 // heavy deps: swiper, react-select, the universities list) out of the entry chunk.
-const AsyncAboutUs = React.lazy(() => import('./AboutUs'));
 const AsyncAutograderDetail = React.lazy(() => import('./AutograderDetail'));
 const AsyncCreateSignup = React.lazy(() => import('./CreateSignup'));
 const AsyncFAQs = React.lazy(() => import('./FAQs'));
@@ -149,7 +148,6 @@ class IndexManager extends React.Component<IndexManagerProps> {
           <Route path="/faqs" element={lazyPage(<AsyncFAQs isLoggedIn={this.props.isLoggedIn} />)} />
           <Route path="/privacy" element={lazyPage(<AsyncPrivacyPolicy isLoggedIn={this.props.isLoggedIn} />)} />
           <Route path="/why-use-codepost" element={lazyPage(<AsyncWhyUse isLoggedIn={this.props.isLoggedIn} />)} />
-          <Route path="/about" element={lazyPage(<AsyncAboutUs isLoggedIn={this.props.isLoggedIn} />)} />
           <Route path="/changelog" element={<ChangeLog isLoggedIn={this.props.isLoggedIn} />} />
           <Route
             path="/testimonials"
