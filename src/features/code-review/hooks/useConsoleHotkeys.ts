@@ -43,15 +43,8 @@ export function useConsoleHotkeys({ setState }: UseConsoleHotkeysOptions): UseCo
     (e: KeyboardEvent) => {
       const triggerKey = getOsTriggerKeyFromEvent(e);
 
-      // Toggle Sidebar (Ctrl+B / Cmd+B) — Ctrl+Shift+B for Hide Grades
-      if (e.code === 'KeyB' && triggerKey) {
-        if (e.shiftKey) {
-          e.preventDefault();
-          e.stopPropagation();
-          setState((prev) => ({ ...prev, hideGrades: !prev.hideGrades }));
-          return;
-        }
-
+      // Toggle Sidebar (Ctrl+B / Cmd+B). Ctrl+Shift+B belongs to the header's Grade breakdown.
+      if (e.code === 'KeyB' && triggerKey && !e.shiftKey) {
         e.preventDefault();
         e.stopPropagation();
         setState((prev) => {

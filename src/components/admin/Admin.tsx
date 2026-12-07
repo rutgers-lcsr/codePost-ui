@@ -314,27 +314,11 @@ const Admin: React.FC<IComponentProps> = (props) => {
     } as unknown as Course;
 
     return coursesApi.create({ course: courseRequest }).then((course: Course) => {
-      if (!copiedCourse) {
-        props.addCourse(course);
-        navigate(`${formatCourseURL(course)}/assignments/overview`);
-        return;
-      }
-
-      // Course files are cloned server-side by the cloneFrom handler (CourseSerializer),
-      // alongside assignments, banks, and quizzes — so no client-side copy is needed.
-      const assignmentClonePromises = copiedCourse.assignments.map((assignmentID: number) =>
-        assignmentsApi.cloneCreate({
-          id: assignmentID,
-          assignmentClone: {
-            course: course.id,
-          },
-        }),
-      );
-
-      return Promise.all(assignmentClonePromises).then(() => {
-        props.addCourse(course);
-        navigate(`${formatCourseURL(course)}/assignments/overview`);
-      });
+      // A clone is done entirely server-side by the cloneFrom handler (CourseSerializer):
+      // assignments, course files, banks and quizzes. Cloning the assignments again from
+      // here made a second copy of each.
+      props.addCourse(course);
+      navigate(`${formatCourseURL(course)}/assignments/overview`);
     });
   };
 
@@ -545,7 +529,8 @@ const Admin: React.FC<IComponentProps> = (props) => {
       name: aName,
       points: aPoints,
       // isVisible/isReleased are read-only now — lifecycle is driven by `state`.
-      state: isVisible ? AssignmentStateEnum.Preview : AssignmentStateEnum.Draft,
+      // The dialog asks whether students can submit right away, and only Published accepts work.
+      state: isVisible ? AssignmentStateEnum.Published : AssignmentStateEnum.Draft,
       hideGrades: false,
       sortKey,
       allowStudentUpload: studentUpload,

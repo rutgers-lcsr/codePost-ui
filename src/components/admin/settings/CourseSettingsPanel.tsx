@@ -448,7 +448,7 @@ const SettingsForm: React.FC<IFormProps> = (props) => {
       Modal.confirm({
         title: 'Archive this course?',
         content:
-          'Nothing in it can be edited until you unarchive it. Everything is kept, and students and graders keep read access.',
+          'Nothing in it can be edited afterwards, and you cannot undo this from here: reopening an archived course takes a codePost administrator. Everything is kept, and students and graders keep read access.',
         okText: 'Archive',
         okButtonProps: { danger: true },
         cancelText: 'Keep editing',
@@ -677,7 +677,7 @@ const SettingsForm: React.FC<IFormProps> = (props) => {
                       Late Day Credits
                     </Text>
                     <Text style={{ fontSize: 13, color: 'rgba(0, 0, 0, 0.6)' }}>
-                      Maximum late day credits a student can use per assignment.
+                      Late days each student can spend across the whole course. At most 2 go to any one assignment.
                     </Text>
                   </Flex>
                   <FieldStatusText status={fieldStatus.lateDayCreditsAllowable} style={{ marginRight: 12 }} />

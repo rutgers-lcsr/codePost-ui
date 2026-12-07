@@ -1065,7 +1065,7 @@ const Comment: React.FC<ICommentProps> = (props) => {
             }}
           />
           {canGenerateAi && (
-            <CPTooltip title="Generate AI comment (Ctrl+G)" hideThisOnHideTips={true}>
+            <CPTooltip title="Generate AI comment" hideThisOnHideTips={true}>
               <Button
                 type="text"
                 size="small"

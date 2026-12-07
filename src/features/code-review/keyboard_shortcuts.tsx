@@ -47,10 +47,6 @@ const shortcuts: IShortcutCategory[] = [
         keys: ['COMMAND', '+', 'SLASH', '-'],
       },
       {
-        name: 'Change File',
-        keys: ['COMMAND', 'file-#'],
-      },
-      {
         name: 'PDF Region Select',
         keys: ['ALT', '+', 'Drag'],
       },

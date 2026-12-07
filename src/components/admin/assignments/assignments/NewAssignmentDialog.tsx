@@ -329,8 +329,8 @@ const CollectionCreateForm: React.FC<IFormProps> = (props) => {
                   <DatePicker showTime format="YYYY-MM-DD HH:mm:ss" placeholder="Click to select" />
                 </Form.Item>
                 <span>
-                  Do you want students to be able to submit right away? If not, you can choose when to make your
-                  assignment visible.
+                  Do you want students to be able to submit right away? If not, the assignment starts as a draft
+                  and you choose when to publish it.
                 </span>
                 <br />
                 <Radio checked={props.isAssignmentVisible} onChange={props.toggleIsAssignmentVisible}>

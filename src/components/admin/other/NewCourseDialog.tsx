@@ -52,7 +52,7 @@ const NewCourseDialog: React.FC<IProps> = (props) => {
         })
         .catch(async (error) => {
           setLoading(false);
-          message.error((await apiErrorMessageAsync(error, 'name', 'period')) ?? 'Could not create the course.');
+          message.error((await apiErrorMessageAsync(error, 'name', 'period', 'cloneFrom')) ?? 'Could not create the course.');
         });
     }
   };
