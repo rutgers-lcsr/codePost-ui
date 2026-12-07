@@ -106,7 +106,7 @@ const AdminOnboardingSelector = (props: IProps) => {
   ) : null;
 
   const docsLink = (
-    <CPButton cpType="primary" block href="/docs/getting-started" target="_blank">
+    <CPButton cpType="primary" block href="/docs/instructor-quickstart" target="_blank">
       Read the Getting Started guide
     </CPButton>
   );
@@ -114,7 +114,7 @@ const AdminOnboardingSelector = (props: IProps) => {
   const message = (
     <span>
       Welcome! You don't have any courses yet. Get up and running quickly with our{' '}
-      <a href="/docs/getting-started" target="_blank" rel="noopener noreferrer">
+      <a href="/docs/instructor-quickstart" target="_blank" rel="noopener noreferrer">
         documentation
       </a>
       , or explore a demo course to see codePost in action.

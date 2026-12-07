@@ -111,11 +111,11 @@ const DocsSidebar: React.FC = () => {
   // Group routes by category for normal view
   const categories: Record<DocCategory, ReturnType<typeof getDocRoutes>> = {
     'Getting Started': [],
-    Changelog: [],
     'Instructor Workflows': [],
     'Role Guides': [],
     'Python SDK': [],
     Reference: [],
+    Changelog: [],
   };
 
   getDocRoutes().forEach((route) => {

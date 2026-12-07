@@ -362,7 +362,7 @@ const Moss = (props: IMossProps) => {
       title={
         <span>
           Want help getting started with Moss? Check out our guide{' '}
-          <a target="_blank" rel="noopener noreferrer" href="/docs/features#plagiarism-detection">
+          <a target="_blank" rel="noopener noreferrer" href="/docs">
             here
           </a>
           .

@@ -188,6 +188,36 @@ export const DOC_SHOTS: DocShot[] = [
     clipSelector: '[data-testid="grading-drawer"]',
   },
   {
+    file: 'instructor_tests.png',
+    auth: 'instructor',
+    path: `/admin/${course}/assignments/environment/${encodeURIComponent('7. Python+Tests')}/edit/tests`,
+    readySelector: 'text=Test Categories',
+    // The seeded category has an empty script: type one (never saved) so the shot shows
+    // the editor next to the parsed preview. Line by line, clearing the indent Monaco
+    // carries onto each new line — a single paste gets re-indented.
+    prepare: async (page) => {
+      const script = [
+        '@test(name="Adds two positive numbers", points=5)',
+        'def test_add_positive():',
+        '    assert add(2, 3) == 5',
+        '',
+        '@test(name="Handles negative numbers", points=5)',
+        'def test_add_negative():',
+        '    assert add(-2, -3) == -5',
+      ];
+      await page.locator('.monaco-editor .view-lines').first().click();
+      for (const line of script) {
+        await page.keyboard.insertText(line);
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Shift+Home');
+        await page.keyboard.press('Delete');
+      }
+      await page.getByText('test_add_negative').nth(1).waitFor();
+      await page.getByText('Test Script', { exact: true }).evaluate((el) => el.scrollIntoView({ block: 'start' }));
+      await page.waitForTimeout(400); // scroll settle
+    },
+  },
+  {
     file: 'instructor_ai_settings.png',
     auth: 'instructor',
     path: `/admin/${course}/settings`,
