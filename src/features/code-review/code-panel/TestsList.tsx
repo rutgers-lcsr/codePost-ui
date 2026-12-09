@@ -479,20 +479,21 @@ const TestsList: React.FC<TestsListProps> = ({
     return parseTestLogs(result.logs || '');
   };
 
+  // `main` colours icons and bars; `ink` is the same hue at a shade that clears AA as text
   const statusColors = isDarkTheme
     ? {
-        passed: { main: '#49aa19', bg: 'rgba(73, 170, 25, 0.1)', border: '#274916' },
-        failed: { main: '#d32029', bg: 'rgba(211, 32, 41, 0.1)', border: '#58181c' },
-        error: { main: '#d32029', bg: 'rgba(211, 32, 41, 0.1)', border: '#58181c' },
-        partial: { main: '#d89614', bg: 'rgba(216, 150, 20, 0.1)', border: '#593d10' },
-        default: { main: '#9da7b3', bg: darkSurface, border: darkBorder },
+        passed: { main: '#49aa19', ink: '#7fdcb8', bg: 'rgba(73, 170, 25, 0.1)', border: '#274916' },
+        failed: { main: '#d32029', ink: '#ffa39e', bg: 'rgba(211, 32, 41, 0.1)', border: '#58181c' },
+        error: { main: '#d32029', ink: '#ffa39e', bg: 'rgba(211, 32, 41, 0.1)', border: '#58181c' },
+        partial: { main: '#d89614', ink: '#ffc069', bg: 'rgba(216, 150, 20, 0.1)', border: '#593d10' },
+        default: { main: '#9da7b3', ink: '#9da7b3', bg: darkSurface, border: darkBorder },
       }
     : {
-        passed: { main: '#389e0d', bg: '#f6ffed', border: '#b7eb8f' }, // green-7, green-1, green-3
-        failed: { main: '#cf1322', bg: '#fff1f0', border: '#ffa39e' }, // red-7, red-1, red-3
-        error: { main: '#cf1322', bg: '#fff1f0', border: '#ffa39e' }, // red-7, red-1, red-3
-        partial: { main: '#d48806', bg: '#fffbe6', border: '#ffe58f' }, // gold-7, gold-1, gold-3
-        default: { main: '#595959', bg: '#fafafa', border: '#d9d9d9' }, // gray-7, gray-1, gray-5
+        passed: { main: '#389e0d', ink: '#0d7354', bg: '#f6ffed', border: '#b7eb8f' }, // green-7, green-1, green-3
+        failed: { main: '#cf1322', ink: '#a8071a', bg: '#fff1f0', border: '#ffa39e' }, // red-7, red-1, red-3
+        error: { main: '#cf1322', ink: '#a8071a', bg: '#fff1f0', border: '#ffa39e' }, // red-7, red-1, red-3
+        partial: { main: '#d48806', ink: '#ad4e00', bg: '#fffbe6', border: '#ffe58f' }, // gold-7, gold-1, gold-3
+        default: { main: '#595959', ink: '#595959', bg: '#fafafa', border: '#d9d9d9' }, // gray-7, gray-1, gray-5
       };
 
   const getOutcome = (result?: SubmissionTest): TestOutcome => {
@@ -545,10 +546,7 @@ const TestsList: React.FC<TestsListProps> = ({
   // Calculate summary stats in a single pass. Synthetic 'Hidden tests' rows expand into
   // their underlying passed/failed counts so the top-of-panel badges still reflect the true
   // number of tests behind the row.
-  const totalTests = combinedTests.reduce(
-    (acc, t) => acc + (t.hiddenSummary ? t.hiddenSummary.totalCount : 1),
-    0,
-  );
+  const totalTests = combinedTests.reduce((acc, t) => acc + (t.hiddenSummary ? t.hiddenSummary.totalCount : 1), 0);
   const stats = combinedTests.reduce(
     (acc, t) => {
       if (t.hiddenSummary) {
@@ -667,7 +665,7 @@ const TestsList: React.FC<TestsListProps> = ({
                 </Text>
               </div>
               <div style={{ flexShrink: 0, textAlign: 'right' }}>
-                <Text strong style={{ fontSize: 13, color: allPassed ? '#52c41a' : consoleTheme.text }}>
+                <Text strong style={{ fontSize: 13, color: allPassed ? statusColors.passed.ink : consoleTheme.text }}>
                   {pointsEarned} / {pointsTotal} pts
                 </Text>
               </div>
@@ -865,7 +863,7 @@ const TestsList: React.FC<TestsListProps> = ({
                     margin: 0,
                     fontSize: 12,
                     fontWeight: 500,
-                    color: statusColor.main,
+                    color: statusColor.ink,
                     borderColor: statusColor.border,
                     background: statusColor.bg,
                   }}
@@ -966,7 +964,7 @@ const TestsList: React.FC<TestsListProps> = ({
                     borderRadius: 4,
                     fontFamily: 'monospace',
                     fontSize: 12,
-                    color: statusColors.error.main,
+                    color: statusColors.error.ink,
                     whiteSpace: 'pre-wrap',
                   }}
                 >
@@ -1137,7 +1135,7 @@ const TestsList: React.FC<TestsListProps> = ({
           {/* Left Side: Title and Filename */}
           <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0, paddingRight: 16 }}>
             <Title
-              level={5}
+              level={3}
               style={{
                 margin: 0,
                 fontSize: 13,
@@ -1176,7 +1174,7 @@ const TestsList: React.FC<TestsListProps> = ({
 
           {/* Right Side: Points and Progress */}
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', flexShrink: 0 }}>
-            <Text strong style={{ fontSize: 12, color: isComplete ? '#52c41a' : consoleTheme.text }}>
+            <Text strong style={{ fontSize: 12, color: isComplete ? statusColors.passed.ink : consoleTheme.text }}>
               {totalPoints} / {totalMax} pts
             </Text>
             <div style={{ width: 80, marginTop: 4 }}>
@@ -1277,7 +1275,7 @@ const TestsList: React.FC<TestsListProps> = ({
                         whiteSpace: 'pre-wrap',
                         padding: '8px 12px',
                         margin: 0,
-                        color: statusColors.error.main,
+                        color: statusColors.error.ink,
                         backgroundColor: statusColors.error.bg,
                         border: `1px solid ${statusColors.error.border}`,
                         borderRadius: 4,
@@ -1351,7 +1349,7 @@ const TestsList: React.FC<TestsListProps> = ({
           padding: '16px 0',
         }}
       >
-        <Title level={5} style={{ margin: 0 }}>
+        <Title level={2} style={{ margin: 0, fontSize: 16 }}>
           Test Results
         </Title>
         {canRunTests && (
@@ -1385,9 +1383,10 @@ const TestsList: React.FC<TestsListProps> = ({
               key={b.label}
               count={`${b.count} ${b.label}`}
               style={{
-                backgroundColor: statusColors[b.colorKey].main,
-                color: '#fff',
-                boxShadow: isDarkTheme ? 'none' : undefined,
+                // Solid ink with white text on light; a tint with ink text on dark, where white on these greens fails AA
+                backgroundColor: isDarkTheme ? statusColors[b.colorKey].bg : statusColors[b.colorKey].ink,
+                color: isDarkTheme ? statusColors[b.colorKey].ink : '#fff',
+                boxShadow: isDarkTheme ? `0 0 0 1px ${statusColors[b.colorKey].border}` : undefined,
               }}
             />
           ))}

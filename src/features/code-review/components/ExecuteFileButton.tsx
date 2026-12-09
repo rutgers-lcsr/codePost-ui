@@ -169,6 +169,7 @@ export const ExecuteFileButton: React.FC<ExecuteFileButtonProps> = ({
             <Tooltip title="Force Run (Ignore Cache)">
               <Button
                 icon={<ThunderboltOutlined />}
+                aria-label="Force run, ignoring the cached result"
                 onClick={() => handleExecute(true)}
                 disabled={disabled}
                 style={{
@@ -191,6 +192,7 @@ export const ExecuteFileButton: React.FC<ExecuteFileButtonProps> = ({
                 type="text"
                 size="small"
                 icon={<FileTextOutlined />}
+                aria-label="View execution logs"
                 onClick={() => setModalVisible(true)}
                 style={{
                   marginLeft: '4px',

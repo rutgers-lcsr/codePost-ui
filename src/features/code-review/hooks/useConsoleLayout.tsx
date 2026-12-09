@@ -1,5 +1,6 @@
 // Copyright © 2026 Rutgers, the State University of New Jersey. All rights reserved except as defined by the Rutgers Non-Commercial License, included with this software.
 import * as React from 'react';
+import { ConsoleThemeContext } from '../../../styles/abstracts/_console-theme-context';
 import { commentIdFromSearch } from '../codeConsoleUtils';
 import { Link, useLocation } from 'react-router';
 import { Empty, Tag } from 'antd';
@@ -39,6 +40,7 @@ import {
   StatusTags,
   SubheaderTitle,
   ViewAsStudent,
+  ViewControls,
 } from '../Header';
 
 import type { LayoutConfig } from '../sidebar/SidebarRegistry';
@@ -128,6 +130,26 @@ export interface ConsoleLayout {
   siderLabels?: Array<string | undefined>;
   panelDefaultWidths: Record<string, number>;
 }
+
+/** Fills the comment column on a files-only view, so it doesn't read as a panel that failed to load. */
+const FilesOnlyNotice = () => {
+  const { consoleTheme } = React.useContext(ConsoleThemeContext);
+  return (
+    <p
+      style={{
+        margin: 0,
+        padding: 16,
+        fontSize: 14,
+        lineHeight: 1.5,
+        whiteSpace: 'normal',
+        color: consoleTheme.siderMenuItemColor,
+      }}
+    >
+      Feedback isn't available yet. Comments on your files will appear here once your submission has been graded and
+      released.
+    </p>
+  );
+};
 
 export function useConsoleLayout(props: UseConsoleLayoutProps): ConsoleLayout | null {
   const location = useLocation();
@@ -359,25 +381,24 @@ export function useConsoleLayout(props: UseConsoleLayoutProps): ConsoleLayout | 
               key="tag"
               assignment={assignment}
               submission={submission!}
-              fallbackWidth={layoutVars.breakpoints.smallScreen.gradeHeader}
+              // Below this the status shrinks to its icon, which leaves room for Finalize and Next at tablet width
+              fallbackWidth={900}
             />,
           ]
         : []),
     ];
 
+    const currentGrade = submission?.isFinalized ? (submission.grade as number) : props.calculateGradeFromState();
+
     rightHeader = [
       demoSignup,
-      <CursorToggle
-        key="cursor-toggle"
-        toggleCursorMode={props.toggleCursorMode}
-        cursorMode={cursorMode}
-        small={true}
-      />,
-      <ThemeToggle key="theme-toggle" small={true} />,
-      ...(!props.inDemoMode && config.showDownload
-        ? [<DownloadCode key="download-code" submission={submission!} />]
-        : []),
-      controls,
+      <ViewControls key="view-controls">
+        <CursorToggle toggleCursorMode={props.toggleCursorMode} cursorMode={cursorMode} small={true} />
+        <ThemeToggle small={true} />
+        {!props.inDemoMode && config.showDownload && <DownloadCode submission={submission!} />}
+        {/* No fallback width: ViewControls folds the whole group, so help and zoom don't fold a second time inside it */}
+        <Controls updateVerticalOffset={props.setVerticalOffset} updateZoom={props.setZoom} />
+      </ViewControls>,
       ...(!props.inDemoMode && config.showFeedback
         ? [<ViewAsStudent key="view-as-student" pathname={location.pathname} />]
         : []),
@@ -390,6 +411,7 @@ export function useConsoleLayout(props: UseConsoleLayoutProps): ConsoleLayout | 
         minComments={course?.minComments ?? 0}
         canUnfinalize={true}
         isOnlyGrader={graders.length === 1}
+        gradeText={currentGrade === undefined ? undefined : `${currentGrade} / ${assignment.points}`}
       />,
       ...(!props.inDemoMode
         ? [
@@ -406,6 +428,13 @@ export function useConsoleLayout(props: UseConsoleLayoutProps): ConsoleLayout | 
   } else if (config.isFilesOnly) {
     // Files-only header
     leftHeader = [
+      <HeaderMenu
+        key="menu"
+        claimSubmission={props.claimSubmission}
+        course={course}
+        assignment={assignment}
+        submission={readOnlySubmission}
+      />,
       <SubheaderTitle key="subheader-title" assignment={assignment} />,
       <Tag key="files-only-notice" style={ORANGE_TAG}>
         Files Only - Feedback not yet available
@@ -522,7 +551,9 @@ export function useConsoleLayout(props: UseConsoleLayoutProps): ConsoleLayout | 
         isGeneratingFileSuggestions={props.isGeneratingFileSuggestions}
         suggestionsMeta={props.suggestionsMeta}
       />
-    ) : config.isFilesOnly ? null : (
+    ) : config.isFilesOnly ? (
+      <FilesOnlyNotice />
+    ) : (
       <StudentComments
         isStudent={isStudent}
         comments={props.comments[selectedFile.id]}

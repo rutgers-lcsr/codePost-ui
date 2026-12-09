@@ -4,7 +4,7 @@
 /* React imports */
 import * as React from 'react';
 
-import { Link } from 'react-router';
+import { Link, useHref } from 'react-router';
 
 import JSZip from 'jszip';
 
@@ -20,6 +20,7 @@ import {
   MenuOutlined,
   PlusCircleOutlined,
   TagTwoTone,
+  WarningOutlined,
   ZoomInOutlined,
   ZoomOutOutlined,
 } from '@ant-design/icons';
@@ -36,14 +37,7 @@ import CPButton from '../../components/core/CPButton';
 import CPTooltip from '../../components/core/CPTooltip';
 import { tooltips } from '../../components/core/tooltips';
 import { colors } from '../../theme/colors';
-import {
-  BLUE_TAG,
-  DARK_BLUE_TAG,
-  DARK_GREEN_TAG,
-  DARK_ORANGE_TAG,
-  GREEN_TAG,
-  ORANGE_TAG,
-} from '../../theme/tagStyles';
+import { BLUE_TAG, DARK_BLUE_TAG, DARK_GREEN_TAG, DARK_ORANGE_TAG, GREEN_TAG, ORANGE_TAG } from '../../theme/tagStyles';
 
 import { osControlKey } from '../../components/core/operatingSystem';
 
@@ -188,22 +182,21 @@ interface IViewAsStudentProps {
 export const ViewAsStudent = (props: IViewAsStudentProps) => {
   const { consoleTheme } = React.useContext(ConsoleThemeContext);
   const cpType = consoleTheme === consoleThemes.light ? 'secondary' : 'dark';
+  const href = useHref({ pathname: props.pathname, search: '?student=1' });
 
   return (
-    <Link to={{ pathname: props.pathname, search: '?student=1' }} target="_blank" tabIndex={-1}>
-      <CPTooltip title={tooltips.grade.header.viewAsStudent} hideThisOnHideTips={true}>
-        <Space.Compact>
-          <CPButton
-            id="view-as-student"
-            cpType={cpType}
-            small={true}
-            aria-label="Preview as a student (opens in a new tab)"
-          >
-            <IdcardOutlined />
-          </CPButton>
-        </Space.Compact>
-      </CPTooltip>
-    </Link>
+    <CPTooltip title={tooltips.grade.header.viewAsStudent} hideThisOnHideTips={true}>
+      <CPButton
+        id="view-as-student"
+        cpType={cpType}
+        small={true}
+        href={href}
+        target="_blank"
+        aria-label="Preview as a student (opens in a new tab)"
+      >
+        <IdcardOutlined />
+      </CPButton>
+    </CPTooltip>
   );
 };
 
@@ -332,6 +325,36 @@ export const Controls = (props: IControlsProps) => {
 
 /**********************************************************************************************/
 
+/** Below this window width the display settings fold into one menu, so grade, Finalize and Next always fit. */
+const VIEW_CONTROLS_FOLD_BELOW = 1360;
+
+/** Display settings (cursor, theme, download, help, zoom), kept apart from the grading actions beside them. */
+export const ViewControls = (props: { children: React.ReactNode }) => {
+  const windowSize = useWindowSize();
+  const { consoleTheme } = React.useContext(ConsoleThemeContext);
+  const settings = <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>{props.children}</div>;
+
+  if (windowSize.width < VIEW_CONTROLS_FOLD_BELOW) {
+    // forceRender keeps the theme and zoom hotkeys alive while the menu is closed
+    return (
+      <Popover content={settings} placement="bottom" trigger="click" forceRender>
+        <Button type="text" aria-label="View options" icon={<ControlOutlined style={{ fontSize: '20px' }} />} />
+      </Popover>
+    );
+  }
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+      {settings}
+      <span
+        aria-hidden
+        style={{ width: 1, height: 24, backgroundColor: consoleTheme.siderMenuItemColor, opacity: 0.25 }}
+      />
+    </div>
+  );
+};
+
+/**********************************************************************************************/
+
 interface IFinalizeButtonProps {
   course: Course;
   submission: AnonymousSubmissionType;
@@ -340,6 +363,8 @@ interface IFinalizeButtonProps {
   minComments: number;
   canUnfinalize: boolean;
   isOnlyGrader: boolean;
+  /** The grade as the header shows it, e.g. "87 / 100". Named in the finalize dialogs. */
+  gradeText?: string;
 }
 
 export const FinalizeButton = (props: IFinalizeButtonProps) => {
@@ -406,6 +431,52 @@ export const FinalizeButton = (props: IFinalizeButtonProps) => {
   const cannotUndoNotice = "You won't be able to unfinalize it yourself. Only a course admin can reopen it.";
   const belowMinComments = props.minComments > 0 && props.numComments < props.minComments;
 
+  const notifiesStudents = props.course.enableStudentFeedbackNotifications && capNotifyStudents !== false;
+  // Names what is being committed, so the dialog can be checked against the screen behind it.
+  const commentCount = `${props.numComments} comment${props.numComments === 1 ? '' : 's'}`;
+  const finalizeSummary = props.gradeText ? `Grade ${props.gradeText}, ${commentCount}.` : `${commentCount}.`;
+
+  const askAboutEmail = () => {
+    const studentText = `student${
+      props.submission.students ? (props.submission.students.length > 1 ? 's' : '') : '(s)'
+    }`;
+    // Three explicit choices. Closing the dialog (Escape included) finalizes nothing.
+    const modal = Modal.confirm({
+      title: 'Finalize this submission?',
+      content: `${finalizeSummary} The ${studentText} can view it once it is finalized, and codePost can email them now.${
+        canUnfinalize ? '' : ` ${cannotUndoNotice}`
+      }`,
+      icon: <MailOutlined />,
+      // Wide enough for the three buttons on one row
+      width: 520,
+      footer: (
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
+          <Button onClick={() => modal.destroy()}>Keep grading</Button>
+          <Button
+            onClick={() => {
+              modal.destroy();
+              finalize();
+              trackFeature('Student Feedback Notification Rejected', {});
+            }}
+          >
+            Finalize
+          </Button>
+          <Button
+            type="primary"
+            onClick={async () => {
+              modal.destroy();
+              await finalize();
+              sendStudentNotification();
+              trackFeature('Student Feedback Notification Approved', {});
+            }}
+          >
+            Finalize and send email
+          </Button>
+        </div>
+      ),
+    });
+  };
+
   const finalizeOrAskFirst = async () => {
     if (belowMinComments) {
       Modal.confirm({
@@ -419,29 +490,8 @@ export const FinalizeButton = (props: IFinalizeButtonProps) => {
       });
       // FIXME: This doesn't cover the situation where both settings are enabled
       // course.enableStudentFeedbackNotifications and mincomments
-    } else if (props.course.enableStudentFeedbackNotifications && capNotifyStudents !== false) {
-      const studentText = `student${
-        props.submission.students ? (props.submission.students.length > 1 ? 's' : '') : '(s)'
-      }`;
-
-      Modal.confirm({
-        title: `Notify ${studentText} via email?`,
-        content: `This submission will be viewable once finalized. Would you like codePost to notify the ${studentText} by sending them an email?`,
-        icon: <MailOutlined />,
-        okText: 'Finalize and send email',
-        cancelText: 'Finalize',
-        onOk: async () => {
-          await finalize();
-          sendStudentNotification();
-          trackFeature('Student Feedback Notification Approved', {});
-          return;
-        },
-        onCancel() {
-          finalize();
-          trackFeature('Student Feedback Notification Rejected', {});
-          return;
-        },
-      });
+    } else if (notifiesStudents) {
+      askAboutEmail();
     } else {
       finalize();
     }
@@ -456,11 +506,11 @@ export const FinalizeButton = (props: IFinalizeButtonProps) => {
       }
     } else if (!canFinalize) {
       message.warning("You don't have permission to finalize this submission.");
-    } else if (!canUnfinalize && !belowMinComments) {
-      // The min-comments dialog above already asks; it carries the notice itself.
+    } else if (!canUnfinalize && !belowMinComments && !notifiesStudents) {
+      // The min-comments and email dialogs already ask; they carry the notice themselves.
       Modal.confirm({
         title: 'Finalize this submission?',
-        content: cannotUndoNotice,
+        content: `${finalizeSummary} ${cannotUndoNotice}`,
         okText: 'Finalize',
         cancelText: 'Keep grading',
         onOk() {
@@ -770,12 +820,22 @@ export const GradeButton = (props: IGradeButtonProps) => {
   if (gradeNum === null || gradeNum === undefined) {
     return null;
   }
+  const overMax = gradeNum > props.assignment.points;
 
   return (
     <div>
-      <CPButton cpType={theme === 'light' ? 'secondary' : 'dark'} onClick={handleClick}>
-        Grade: {gradeNum} / {props.assignment.points}
-      </CPButton>
+      <CPTooltip title={overMax ? `Above the assignment's ${props.assignment.points} points` : 'Grade breakdown'}>
+        <CPButton
+          cpType={theme === 'light' ? 'secondary' : 'dark'}
+          onClick={handleClick}
+          aria-label={`Grade ${gradeNum} of ${props.assignment.points} points${
+            overMax ? ', above the maximum' : ''
+          }. Open the grade breakdown`}
+        >
+          Grade: {gradeNum} / {props.assignment.points}
+          {overMax && <WarningOutlined style={{ marginLeft: 6, color: theme === 'light' ? '#ad4e00' : '#ffc069' }} />}
+        </CPButton>
+      </CPTooltip>
       <Modal title={'Grade breakdown'} open={breakdownVisible} onCancel={handleClick} footer={null}>
         <GradeBreakdown
           submission={props.submission}

@@ -207,11 +207,7 @@ const SANITIZE_SCHEMA: typeof defaultSchema = {
   ...defaultSchema,
   attributes: {
     ...defaultSchema.attributes,
-    '*': [
-      ...(defaultSchema.attributes?.['*'] ?? []),
-      'className',
-      ['data*', /.*/],
-    ],
+    '*': [...(defaultSchema.attributes?.['*'] ?? []), 'className', ['data*', /.*/]],
   },
   // Allow base64-encoded inline images (Jupyter outputs, FE-constructed data URIs).
   // `data:` is risky on most attributes (srcdoc, href, etc.) but on <img src>/<source src>
@@ -1223,6 +1219,8 @@ const MarkdownHeading = (props: HeadingProps) => {
   return (
     <Tag
       {...blockProps}
+      // The console's own h1 is the assignment name, so a submission's headings sit one level below it
+      aria-level={Math.min(headingIndex + 2, 6)}
       style={{
         marginTop: props.level <= 2 ? '16px' : '12px',
         marginBottom: '8px',
