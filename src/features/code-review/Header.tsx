@@ -11,6 +11,7 @@ import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 
 import {
+  ArrowRightOutlined,
   ControlOutlined,
   DownloadOutlined,
   EditOutlined,
@@ -24,7 +25,7 @@ import {
 } from '@ant-design/icons';
 
 /* antd imports */
-import { Col, Dropdown, Modal, Popover, Row, Space, Statistic, Switch, Table, Tag, message } from 'antd';
+import { Button, Col, Dropdown, Modal, Popover, Row, Space, Statistic, Switch, Table, Tag, message } from 'antd';
 
 import { responseErrorMessage } from '../../lib/apiError';
 
@@ -35,6 +36,14 @@ import CPButton from '../../components/core/CPButton';
 import CPTooltip from '../../components/core/CPTooltip';
 import { tooltips } from '../../components/core/tooltips';
 import { colors } from '../../theme/colors';
+import {
+  BLUE_TAG,
+  DARK_BLUE_TAG,
+  DARK_GREEN_TAG,
+  DARK_ORANGE_TAG,
+  GREEN_TAG,
+  ORANGE_TAG,
+} from '../../theme/tagStyles';
 
 import { osControlKey } from '../../components/core/operatingSystem';
 
@@ -120,7 +129,7 @@ const Magnifier = (props: IMagnifierProps) => {
   return (
     <Space.Compact style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', lineHeight: 1.499 }}>
       <CPTooltip title={tooltips.grade.header.zoomOut} hideThisOnHideTips={true}>
-        <CPButton id="zoom-out" cpType={cpType} onClick={zoomOut} small={true}>
+        <CPButton id="zoom-out" cpType={cpType} onClick={zoomOut} small={true} aria-label="Zoom out">
           <ZoomOutOutlined />
         </CPButton>
       </CPTooltip>
@@ -128,7 +137,7 @@ const Magnifier = (props: IMagnifierProps) => {
         {(zoom * 100).toFixed(0)}%
       </CPButton>
       <CPTooltip title={tooltips.grade.header.zoomIn} hideThisOnHideTips={true}>
-        <CPButton id="zoom-in" cpType={cpType} onClick={zoomIn} small={true}>
+        <CPButton id="zoom-in" cpType={cpType} onClick={zoomIn} small={true} aria-label="Zoom in">
           <ZoomInOutlined />
         </CPButton>
       </CPTooltip>
@@ -181,10 +190,15 @@ export const ViewAsStudent = (props: IViewAsStudentProps) => {
   const cpType = consoleTheme === consoleThemes.light ? 'secondary' : 'dark';
 
   return (
-    <Link to={{ pathname: props.pathname, search: '?student=1' }} target="_blank">
+    <Link to={{ pathname: props.pathname, search: '?student=1' }} target="_blank" tabIndex={-1}>
       <CPTooltip title={tooltips.grade.header.viewAsStudent} hideThisOnHideTips={true}>
         <Space.Compact>
-          <CPButton id="view-as-student" cpType={cpType} small={true}>
+          <CPButton
+            id="view-as-student"
+            cpType={cpType}
+            small={true}
+            aria-label="Preview as a student (opens in a new tab)"
+          >
             <IdcardOutlined />
           </CPButton>
         </Space.Compact>
@@ -258,7 +272,13 @@ export const DownloadCode = (props: IDownloadCodeProps) => {
   return (
     <CPTooltip title={tooltips.grade.header.downloadCode} hideThisOnHideTips={true}>
       <Space.Compact>
-        <CPButton id="download-code" cpType={cpType} small={true} onClick={onClick}>
+        <CPButton
+          id="download-code"
+          cpType={cpType}
+          small={true}
+          onClick={onClick}
+          aria-label="Download submission files"
+        >
           <DownloadOutlined />
         </CPButton>
       </Space.Compact>
@@ -282,8 +302,16 @@ export const Controls = (props: IControlsProps) => {
       <div style={{ width: '20px' }} />*/}
       <CPTooltip title="Toggle Help Modal">
         <Tag
+          role="button"
+          tabIndex={0}
           style={{ cursor: 'pointer', marginRight: '10px' }}
           onClick={() => useCodeConsoleStore.getState().setShowHelpModal(true)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              useCodeConsoleStore.getState().setShowHelpModal(true);
+            }
+          }}
         >
           Help: {osControlKey()} + ?
         </Tag>
@@ -294,14 +322,7 @@ export const Controls = (props: IControlsProps) => {
   const controlPanel =
     props.fallbackWidth && windowSize.width < props.fallbackWidth ? (
       <Popover content={controls} placement="bottom" trigger="click">
-        <ControlOutlined
-          style={{
-            fontSize: '20px',
-            lineHeight: '20px',
-            verticalAlign: '-7px',
-            cursor: 'pointer',
-          }}
-        />
+        <Button type="text" aria-label="Help and zoom" icon={<ControlOutlined style={{ fontSize: '20px' }} />} />
       </Popover>
     ) : (
       controls
@@ -381,6 +402,51 @@ export const FinalizeButton = (props: IFinalizeButtonProps) => {
     return;
   };
 
+  // A grader who can't unfinalize has no way back, so the notice is part of every finalize they make.
+  const cannotUndoNotice = "You won't be able to unfinalize it yourself. Only a course admin can reopen it.";
+  const belowMinComments = props.minComments > 0 && props.numComments < props.minComments;
+
+  const finalizeOrAskFirst = async () => {
+    if (belowMinComments) {
+      Modal.confirm({
+        title: `This submission has fewer than ${props.minComments} comments applied.`,
+        content: `Are you sure you want to finalize it? Submissions with fewer than ${props.minComments} comments will be flagged for quality control.${
+          canUnfinalize ? '' : ` ${cannotUndoNotice}`
+        }`,
+        onOk() {
+          return finalize();
+        },
+      });
+      // FIXME: This doesn't cover the situation where both settings are enabled
+      // course.enableStudentFeedbackNotifications and mincomments
+    } else if (props.course.enableStudentFeedbackNotifications && capNotifyStudents !== false) {
+      const studentText = `student${
+        props.submission.students ? (props.submission.students.length > 1 ? 's' : '') : '(s)'
+      }`;
+
+      Modal.confirm({
+        title: `Notify ${studentText} via email?`,
+        content: `This submission will be viewable once finalized. Would you like codePost to notify the ${studentText} by sending them an email?`,
+        icon: <MailOutlined />,
+        okText: 'Finalize and send email',
+        cancelText: 'Finalize',
+        onOk: async () => {
+          await finalize();
+          sendStudentNotification();
+          trackFeature('Student Feedback Notification Approved', {});
+          return;
+        },
+        onCancel() {
+          finalize();
+          trackFeature('Student Feedback Notification Rejected', {});
+          return;
+        },
+      });
+    } else {
+      finalize();
+    }
+  };
+
   const onClick = async () => {
     if (isFinalized) {
       if (canUnfinalize) {
@@ -390,49 +456,29 @@ export const FinalizeButton = (props: IFinalizeButtonProps) => {
       }
     } else if (!canFinalize) {
       message.warning("You don't have permission to finalize this submission.");
+    } else if (!canUnfinalize && !belowMinComments) {
+      // The min-comments dialog above already asks; it carries the notice itself.
+      Modal.confirm({
+        title: 'Finalize this submission?',
+        content: cannotUndoNotice,
+        okText: 'Finalize',
+        cancelText: 'Keep grading',
+        onOk() {
+          finalizeOrAskFirst();
+        },
+      });
     } else {
-      if (props.minComments > 0 && props.numComments < props.minComments) {
-        Modal.confirm({
-          title: `This submission has fewer than ${props.minComments} comments applied.`,
-          content: `Are you sure you want to finalize it? Submissions with fewer than ${props.minComments} comments will be flagged for quality control.`,
-          onOk() {
-            return finalize();
-          },
-        });
-        // FIXME: This doesn't cover the situation where both settings are enabled
-        // course.enableStudentFeedbackNotifications and mincomments
-      } else if (props.course.enableStudentFeedbackNotifications && capNotifyStudents !== false) {
-        const studentText = `student${
-          props.submission.students ? (props.submission.students.length > 1 ? 's' : '') : '(s)'
-        }`;
-
-        Modal.confirm({
-          title: `Notify ${studentText} via email?`,
-          content: `This submission will be viewable once finalized. Would you like codePost to notify the ${studentText} by sending them an email?`,
-          icon: <MailOutlined />,
-          okText: 'Finalize and send email',
-          cancelText: 'Finalize',
-          onOk: async () => {
-            await finalize();
-            sendStudentNotification();
-            trackFeature('Student Feedback Notification Approved', {});
-            return;
-          },
-          onCancel() {
-            finalize();
-            trackFeature('Student Feedback Notification Rejected', {});
-            return;
-          },
-        });
-      } else {
-        finalize();
-      }
+      finalizeOrAskFirst();
     }
   };
 
   const executeToggle = async () => {
-    await props.toggleFinalized();
-    setIsLoading(false);
+    setIsLoading(true);
+    try {
+      await props.toggleFinalized();
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const finalize = async () => {
@@ -490,7 +536,7 @@ export const FinalizeButton = (props: IFinalizeButtonProps) => {
   let toggleNotice;
   if (isFinalized) {
     if (canUnfinalize) {
-      toggleNotice = `This submission is finalized. Unfinalize to modify it. [${osControlKey()} shift f]`;
+      toggleNotice = 'This submission is finalized. Unfinalize to modify it.';
     } else {
       toggleNotice = "You aren't able to unfinalize this submission. Please contact an admin if you made a mistake";
     }
@@ -498,7 +544,9 @@ export const FinalizeButton = (props: IFinalizeButtonProps) => {
     if (!props.submission.grader && !props.isOnlyGrader) {
       toggleNotice = `You must assign a grader before finalizing this submission.`;
     } else {
-      toggleNotice = `This submission is unfinalized. Finalize it to mark it as complete. [${osControlKey()} shift f]`;
+      toggleNotice = canUnfinalize
+        ? 'This submission is unfinalized. Finalize it to mark it as complete.'
+        : 'This submission is unfinalized. Finalize it to mark it as complete. Only a course admin can unfinalize it.';
     }
   }
 
@@ -510,7 +558,7 @@ export const FinalizeButton = (props: IFinalizeButtonProps) => {
           &nbsp;
           <span>
             <Switch
-              aria-label={isFinalized ? 'Click to unfinalize' : 'Click to Finalize'}
+              aria-label="Finalized"
               checked={isFinalized}
               onClick={onClick}
               disabled={(props.submission.grader === null && !props.isOnlyGrader) || (isFinalized && !canUnfinalize)}
@@ -808,6 +856,11 @@ export const StatusTags = (props: IStatusTagsProps) => {
       break;
   }
 
+  // antd's preset gold and orange tags sit under 3:1 on their own tint, and white on #22be84 is 2.4:1.
+  const tagStyles =
+    theme === 'light'
+      ? [BLUE_TAG, ORANGE_TAG, ORANGE_TAG, GREEN_TAG]
+      : [DARK_BLUE_TAG, DARK_ORANGE_TAG, DARK_ORANGE_TAG, DARK_GREEN_TAG];
   const tagStyle = { marginRight: '0px', cursor: 'help' };
   return (
     <CPTooltip
@@ -819,9 +872,7 @@ export const StatusTags = (props: IStatusTagsProps) => {
       {props.fallbackWidth && windowSize.width < props.fallbackWidth ? (
         <TagTwoTone style={{ color: tagColor, ...tagStyle }} />
       ) : (
-        <Tag color={tagColor} style={tagStyle}>
-          {tagText}
-        </Tag>
+        <Tag style={{ ...tagStyles[statusTagType], ...tagStyle }}>{tagText}</Tag>
       )}
     </CPTooltip>
   );
@@ -876,7 +927,7 @@ export const HeaderMenu = (props: IHeaderMenuProps) => {
     padding: '5px 20px',
     lineHeight: '40px',
     fontSize: '14px',
-    color: '#8d9298',
+    color: 'rgba(0, 0, 0, 0.65)',
     background: '#f4f4f4',
     fontWeight: 600,
     cursor: 'default',
@@ -920,7 +971,7 @@ export const HeaderMenu = (props: IHeaderMenuProps) => {
             label: (
               <span onClick={props.claimSubmission}>
                 <PlusCircleOutlined /> Claim another submission{' '}
-                <span style={{ color: '#ccc' }}>[{osControlKey()} shift u]</span>
+                <span style={{ color: 'rgba(0, 0, 0, 0.6)' }}>[{osControlKey()} shift u]</span>
               </span>
             ),
             style: itemStyle,
@@ -995,7 +1046,64 @@ export const HeaderMenu = (props: IHeaderMenuProps) => {
 
   return (
     <Dropdown menu={{ items: menuItems }} trigger={['click']}>
-      <MenuOutlined style={{ color: consoleTheme.text }} />
+      <Button type="text" size="small" aria-label="Menu" icon={<MenuOutlined style={{ color: consoleTheme.text }} />} />
     </Dropdown>
+  );
+};
+
+interface INextSubmissionButtonProps {
+  claimSubmission: () => void | Promise<void>;
+  course?: Course;
+  isFinalized: boolean;
+  fallbackWidth?: number;
+}
+
+/** The step after Finalize: claim the next submission in the queue. Same action as the menu item and its hotkey. */
+export const NextSubmissionButton = (props: INextSubmissionButtonProps) => {
+  const { consoleTheme } = React.useContext(ConsoleThemeContext);
+  const [isClaiming, setIsClaiming] = React.useState(false);
+  const windowSize = useWindowSize();
+  const courseId = props.course?.id;
+  const canClaimSubmissions = usePermissionsStore((s) =>
+    courseId ? selectCaps(s, `course:${courseId}`).claim_submissions : undefined,
+  );
+
+  if (!canClaimSubmissions) {
+    return null;
+  }
+
+  // The header has no room for the words on a narrow window; the name stays on the button for assistive tech.
+  const iconOnly = !!props.fallbackWidth && windowSize.width < props.fallbackWidth;
+
+  const onClick = async () => {
+    setIsClaiming(true);
+    try {
+      await props.claimSubmission();
+    } finally {
+      setIsClaiming(false);
+    }
+  };
+
+  // Once this submission is finalized, moving on is the one thing left to do here.
+  const restingType = consoleTheme === consoleThemes.light ? 'secondary' : 'dark';
+
+  return (
+    <CPTooltip title={`Claim the next submission in the queue [${osControlKey()} shift u]`} placement="bottomRight">
+      <CPButton
+        id="next-submission"
+        cpType={props.isFinalized ? 'primary' : restingType}
+        small={true}
+        aria-label="Next submission"
+        icon={iconOnly ? <ArrowRightOutlined /> : undefined}
+        loading={isClaiming}
+        onClick={onClick}
+      >
+        {iconOnly ? null : (
+          <>
+            Next submission <ArrowRightOutlined />
+          </>
+        )}
+      </CPButton>
+    </CPTooltip>
   );
 };

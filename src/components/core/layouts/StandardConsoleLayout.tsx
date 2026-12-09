@@ -39,6 +39,7 @@ interface IStandardConsoleLayoutProps {
   children?: React.ReactNode;
   siderTitles: Array<string | React.ReactNode>;
   siderTooltips?: Array<string | React.ReactNode>; // Optional: separate tooltip text (e.g. with shortcuts)
+  siderLabels?: Array<string | undefined>; // Optional: plain-text names for the rail buttons (titles can be elements)
   editRubricMode: boolean;
   activePanel?: number | null;
   onActivePanelChange?: (index: number | null) => void;
@@ -171,7 +172,8 @@ const StandardConsoleLayout = (props: IStandardConsoleLayoutProps) => {
         </Header>
         {/* 100% (not 100vh) so the console honestly fills its container — inside an iframe,
             100vh is the iframe's own box, which can extend past the embedder's visible area. */}
-        <Layout style={{ overflowX: 'hidden', height: 'calc(100% - 49px)', overflow: 'hidden', flexDirection: 'row' }}>
+        {/* Scrolls sideways when the open panel plus the code area's minimum width don't fit, instead of clipping. */}
+        <Layout style={{ height: 'calc(100% - 49px)', overflowX: 'auto', overflowY: 'hidden', flexDirection: 'row' }}>
           {backToSubmissionsButton}
           <div
             id="Code-Header"
@@ -182,6 +184,7 @@ const StandardConsoleLayout = (props: IStandardConsoleLayoutProps) => {
               flexDirection: 'row',
               backgroundColor: consoleTheme.siderBg,
               zIndex: 101,
+              flexShrink: 0,
             }}
           >
             <div
@@ -206,6 +209,7 @@ const StandardConsoleLayout = (props: IStandardConsoleLayoutProps) => {
                         ? props.siderTooltips[index]
                         : props.siderTitles[index]
                     }
+                    label={props.siderLabels?.[index]}
                     icon={<IconComponent style={iconStyle} />}
                     active={activePanel === index}
                     onClick={() => {
@@ -289,7 +293,13 @@ const StandardConsoleLayout = (props: IStandardConsoleLayoutProps) => {
                   }}
                 >
                   {activePanel !== null ? props.siderTitles[activePanel] : null}
-                  <Button type="text" size="small" icon={<ArrowLeftOutlined />} onClick={() => setActivePanel(null)} />
+                  <Button
+                    type="text"
+                    size="small"
+                    aria-label="Close side panel"
+                    icon={<ArrowLeftOutlined />}
+                    onClick={() => setActivePanel(null)}
+                  />
                 </div>
                 <div
                   className="layout--standard-console__inner-sider"
@@ -417,13 +427,14 @@ const StandardConsoleLayout = (props: IStandardConsoleLayoutProps) => {
 
 interface ISidebarIconButtonProps {
   title: string | React.ReactNode;
+  label?: string;
   icon: React.ReactNode;
   active: boolean;
   onClick: () => void;
   theme: typeof consoleThemes.light;
 }
 
-const SidebarIconButton = ({ title, icon, active, onClick, theme }: ISidebarIconButtonProps) => {
+const SidebarIconButton = ({ title, label, icon, active, onClick, theme }: ISidebarIconButtonProps) => {
   const [hover, setHover] = React.useState(false);
   // Robust check for dark mode: check if background is dark-ish
   const isDark = theme.siderBg && theme.siderBg.toLowerCase().includes('#18191b');
@@ -437,6 +448,8 @@ const SidebarIconButton = ({ title, icon, active, onClick, theme }: ISidebarIcon
     <Tooltip title={title} placement="right">
       <Button
         type="text"
+        aria-label={label}
+        aria-pressed={active}
         icon={icon}
         onClick={onClick}
         onMouseEnter={() => setHover(true)}

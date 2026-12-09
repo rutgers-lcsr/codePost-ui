@@ -59,7 +59,8 @@ export function useConsoleCallbacks({ setState, submissionCaps, changeActiveComm
           selectedFile,
           activeCommentID: undefined,
           panelType: PANEL_TYPE.FILE,
-          activeSiderKey: 'file-menu',
+          // A closed side panel stays closed: the file menu selects a file as it mounts
+          activeSiderKey: prev.activeSiderKey === null ? null : 'file-menu',
         };
       });
     },

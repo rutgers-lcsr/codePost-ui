@@ -51,11 +51,9 @@
     background: rgba(0, 0, 0, 0.05);
 
     &--positive {
-      border-left: 3px solid $actionGreen;
       color: $actionGreen;
     }
     &--negative {
-      border-left: 3px solid $actionRed;
       color: $actionRed;
     }
   }

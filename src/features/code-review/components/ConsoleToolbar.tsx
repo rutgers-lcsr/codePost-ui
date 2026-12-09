@@ -279,6 +279,7 @@ const ConsoleToolbar: React.FC<ConsoleToolbarProps> = ({
             <Button
               type="text"
               size="small"
+              aria-label="Clear execution outputs"
               icon={<CloseOutlined style={{ fontSize: 13 }} />}
               onClick={onClearOutputs}
               style={{
@@ -300,6 +301,8 @@ const ConsoleToolbar: React.FC<ConsoleToolbarProps> = ({
           <Button
             type="text"
             size="small"
+            aria-label="Word wrap"
+            aria-pressed={wordWrap}
             onClick={() => useCodeConsoleStore.getState().setWordWrap(!wordWrap)}
             style={{
               ...tbBtnBase,

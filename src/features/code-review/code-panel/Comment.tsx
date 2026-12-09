@@ -14,6 +14,8 @@ import {
   CheckOutlined,
   CloseOutlined,
   DeleteOutlined,
+  DislikeOutlined,
+  LikeOutlined,
   LinkOutlined,
   RobotOutlined,
   LoadingOutlined,
@@ -44,7 +46,8 @@ import type { RubricCategoryType, RubricCommentType } from '../../../types/model
 
 import { wait } from '../../../utils/animation';
 
-import { ConsoleThemeContext } from '../../../styles/abstracts/_console-theme-context';
+import { ConsoleThemeContext, consoleThemes } from '../../../styles/abstracts/_console-theme-context';
+import { DARK_GREEN_TAG, DARK_RED_TAG, GREEN_TAG, RED_TAG } from '../../../theme/tagStyles';
 
 import { findBlockElement } from './BlockUtils.tsx';
 import {
@@ -214,6 +217,7 @@ const Comment: React.FC<ICommentProps> = (props) => {
   const [points, setPoints] = useState<number>(() => initState().points);
   const [showDeletePopover, setShowDeletePopover] = useState(false);
   const [hasHover, setHasHover] = useState(false);
+  const [hasFocusWithin, setHasFocusWithin] = useState(false);
   const [makeRubric, setMakeRubric] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
 
@@ -467,12 +471,6 @@ const Comment: React.FC<ICommentProps> = (props) => {
   const save = useCallback(
     async (hexVal?: string, options?: { autoAdvance?: boolean }) => {
       const shouldAutoAdvance = options?.autoAdvance ?? true;
-      console.log('[Comment] save called', {
-        commentId: props.comment.id,
-        startLine: props.comment.startLine,
-        endLine: props.comment.endLine,
-        stackTrace: new Error().stack?.split('\n').slice(2, 5).join('\n'),
-      });
 
       // Mark the comment as handled to prevent downstream auto-save duplicate triggers
       idle();
@@ -487,10 +485,8 @@ const Comment: React.FC<ICommentProps> = (props) => {
         color: hexVal ? hexVal : props.comment.color,
       };
 
-      console.log('[Comment] About to call props.onSave', comment.id);
       try {
         await props.onSave(comment);
-        console.log('[Comment] props.onSave completed', comment.id);
         if (shouldAutoAdvance) {
           focusNextCommentBlock();
         }
@@ -645,7 +641,8 @@ const Comment: React.FC<ICommentProps> = (props) => {
   );
   const onCommentEnter = useCallback(
     (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter') {
+      // Enter on the card opens it. A button inside the card, or in its delete dialog, handles its own Enter
+      if (e.key === 'Enter' && e.target === e.currentTarget) {
         e.preventDefault();
         e.stopPropagation();
         activate();
@@ -712,7 +709,9 @@ const Comment: React.FC<ICommentProps> = (props) => {
         }
       }
 
-      if (showDeletePopover && e.key === 'Enter') {
+      // Enter confirms the delete, except on the dialog's own buttons, where it presses the focused one
+      const onDeleteDialogButton = e.target instanceof Element && !!e.target.closest('.cp-delete-comment-popover');
+      if (showDeletePopover && e.key === 'Enter' && !onDeleteDialogButton) {
         e.preventDefault();
         e.stopPropagation();
         confirmDelete(e);
@@ -917,7 +916,7 @@ const Comment: React.FC<ICommentProps> = (props) => {
   const commentKind = getCommentKind(props.comment, props.file);
   commentElements.line = (
     <span className="cp-label--mid-bold cp-label--italic" style={{ color: consoleTheme.consoleTheme.commentTitleText }}>
-      {getCommentLabel(commentKind, props.comment.startLine)}
+      {getCommentLabel(commentKind, props.comment.startLine, props.comment.endLine)}
     </span>
   );
 
@@ -929,10 +928,7 @@ const Comment: React.FC<ICommentProps> = (props) => {
 
   if (props.comment.author && (!props.isStudent || !props.hideAuthor)) {
     commentElements.author = (
-      <span
-        className="cp-label--italic cp-label--very-small"
-        style={{ color: consoleTheme.consoleTheme.commentAuthor }}
-      >
+      <span className="cp-label--italic cp-label--small" style={{ color: consoleTheme.consoleTheme.commentAuthor }}>
         Author: {props.comment.author}
       </span>
     );
@@ -953,12 +949,15 @@ const Comment: React.FC<ICommentProps> = (props) => {
 
   commentElements.share = (
     <span className="comment-share">
-      <CPButton
-        cpType="secondary"
-        onClick={shareComment}
-        icon={<LinkOutlined />}
-        style={{ cursor: 'pointer', border: '0px', backgroundColor: 'transparent', marginLeft: '-9px' }}
-      />
+      <CPTooltip title="Copy link to this comment">
+        <CPButton
+          cpType="secondary"
+          onClick={shareComment}
+          icon={<LinkOutlined />}
+          aria-label="Copy link to this comment"
+          style={{ cursor: 'pointer', border: '0px', backgroundColor: 'transparent', marginLeft: '-9px' }}
+        />
+      </CPTooltip>
     </span>
   );
 
@@ -996,17 +995,21 @@ const Comment: React.FC<ICommentProps> = (props) => {
   // ------------------ commentType ['active', 'inactive', 'readonly'] ------------------ //
   //////////////////////////////////////////////////////////////////////////////////////////
 
+  const deletePopoverTitle = 'Delete this comment?';
+
   const popoverContent = (
-    <div onMouseDown={(e) => e.stopPropagation()}>
+    // Clicks stop here too: React bubbles them through the popover's portal to the card, which would open the comment
+    <div onMouseDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
+      <p style={{ maxWidth: '220px' }}>Its text and points are removed from the submission. This can't be undone.</p>
       <CPFlex
         left={[]}
         right={[
-          <CPButton key="no" cpType="secondary" size="small" style={{ width: '60px' }} onClick={confirmCancelDelete}>
-            No
+          <CPButton key="no" cpType="secondary" size="small" small={true} onClick={confirmCancelDelete}>
+            Keep
           </CPButton>,
-          <CPButton key="yes" cpType="danger" size="small" style={{ width: '60px' }} onClick={confirmDelete}>
-            Yes
-          </CPButton>,
+          <Button key="yes" type="primary" danger size="small" onClick={confirmDelete}>
+            Delete
+          </Button>,
         ]}
         gutterSize={14}
       />
@@ -1038,15 +1041,18 @@ const Comment: React.FC<ICommentProps> = (props) => {
 
     commentElements.comment = (
       <CPTooltip title={forcedRubricTooltip} hideThisOnHideTips={true}>
-        <div style={{ position: 'relative' }}>
+        <div>
           <TextArea
             id="comment-text-area"
+            aria-label="Comment text"
             autoSize
             className="cp-comment__text-area"
             placeholder={
               props.rubricComment && !props.rubricComment.templateTextOn
                 ? props.rubricComment.instructionText
-                : undefined
+                : shouldDisableTextArea
+                  ? 'Link a rubric comment first'
+                  : 'Write a comment'
             }
             value={text}
             onChange={onChangeText}
@@ -1054,7 +1060,6 @@ const Comment: React.FC<ICommentProps> = (props) => {
             style={{
               backgroundColor: consoleTheme.consoleTheme.commentTextArea,
               color: consoleTheme.consoleTheme.text,
-              paddingRight: props.aiEnabled ? '100px' : undefined, // Space for the generate button
             }}
             disabled={shouldDisableTextArea}
             autoFocus
@@ -1064,46 +1069,45 @@ const Comment: React.FC<ICommentProps> = (props) => {
               e.target.value = temp_value;
             }}
           />
+          {/* On its own row: the comment column is too narrow to share a line with the text. */}
           {canGenerateAi && (
-            <CPTooltip title="Generate AI comment" hideThisOnHideTips={true}>
-              <Button
-                type="text"
-                size="small"
-                iconPlacement="end"
-                icon={isGenerating ? <LoadingOutlined spin /> : <RobotOutlined />}
-                onClick={handleGenerateComment}
-                disabled={isGenerating || shouldDisableTextArea}
-                style={{
-                  position: 'absolute',
-                  bottom: '4px',
-                  right: '4px',
-                  opacity: 0.7,
-                  zIndex: 1,
-                }}
-              >
-                Generate
-              </Button>
-            </CPTooltip>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '4px' }}>
+              <CPTooltip title="Generate AI comment" hideThisOnHideTips={true}>
+                <Button
+                  type="text"
+                  size="small"
+                  iconPlacement="end"
+                  icon={isGenerating ? <LoadingOutlined spin /> : <RobotOutlined />}
+                  onClick={handleGenerateComment}
+                  disabled={isGenerating || shouldDisableTextArea}
+                >
+                  Generate
+                </Button>
+              </CPTooltip>
+            </div>
           )}
         </div>
       </CPTooltip>
     );
 
     commentElements.saveButton = (
-      <CPButton
-        cpType="secondary"
-        icon={<CheckOutlined />}
-        onClick={() => {
-          save();
-          deactivate();
-        }}
-      />
+      <CPTooltip title="Save comment [shift enter]">
+        <CPButton
+          cpType="secondary"
+          icon={<CheckOutlined />}
+          aria-label="Save comment"
+          onClick={() => {
+            save();
+            deactivate();
+          }}
+        />
+      </CPTooltip>
     );
     commentElements.deleteButton = isEmpty(text, points, props.rubricComment) ? (
-      <CPButton cpType="danger" icon={<DeleteOutlined />} onClick={confirmDelete} />
+      <CPButton cpType="danger" icon={<DeleteOutlined />} aria-label="Delete comment" onClick={confirmDelete} />
     ) : (
       <Popover
-        title="Are you sure you want to delete this comment?"
+        title={deletePopoverTitle}
         open={showDeletePopover}
         onOpenChange={handleDeletePopoverVisibleChange}
         trigger="click"
@@ -1113,7 +1117,7 @@ const Comment: React.FC<ICommentProps> = (props) => {
         overlayStyle={{ zIndex: 2000 }}
       >
         <span onMouseDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
-          <CPButton cpType="danger" icon={<DeleteOutlined />} />
+          <CPButton cpType="danger" icon={<DeleteOutlined />} aria-label="Delete comment" />
         </span>
       </Popover>
     );
@@ -1152,25 +1156,10 @@ const Comment: React.FC<ICommentProps> = (props) => {
         <BlockMarkdown source={text} />
       </div>
     );
-    // Only shown delete button on inactive comment when the user is hovering
-    commentElements.deleteButton = hasHover ? (
+    // The delete button on an inactive comment shows while the pointer or keyboard focus is on the card
+    commentElements.deleteButton = (
       <Popover
-        title="Are you sure you want to delete this comment?"
-        open={showDeletePopover}
-        onOpenChange={handleDeletePopoverVisibleChange}
-        trigger="click"
-        placement="bottomRight"
-        content={popoverContent}
-        overlayClassName="cp-delete-comment-popover"
-        overlayStyle={{ zIndex: 2000 }}
-      >
-        <span onMouseDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
-          <CPButton cpType="danger" icon={<DeleteOutlined />} />
-        </span>
-      </Popover>
-    ) : (
-      <Popover
-        title="Are you sure you want to delete this comment?"
+        title={deletePopoverTitle}
         open={showDeletePopover}
         onOpenChange={handleDeletePopoverVisibleChange}
         trigger="click"
@@ -1182,9 +1171,9 @@ const Comment: React.FC<ICommentProps> = (props) => {
         <span
           onMouseDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
-          style={{ visibility: 'hidden' }}
+          style={hasHover || hasFocusWithin || showDeletePopover ? undefined : { visibility: 'hidden' }}
         >
-          <CPButton cpType="danger" icon={<DeleteOutlined />} />
+          <CPButton cpType="danger" icon={<DeleteOutlined />} aria-label="Delete comment" />
         </span>
       </Popover>
     );
@@ -1230,7 +1219,7 @@ const Comment: React.FC<ICommentProps> = (props) => {
       rubricCommentClassName = rubricCommentClassName.concat(' ', 'cp-comment__rubric-comment--positive');
     } else {
       rubricCommentClassName = rubricCommentClassName.concat(' ', 'cp-comment__rubric-comment--neutral');
-      alertStyle.borderLeft = `3px solid ${consoleTheme.consoleTheme.commentRubricCommentNeutral}`;
+      alertStyle.border = `1px solid ${consoleTheme.consoleTheme.commentTitleBorder}`;
       alertStyle.backgroundColor = consoleTheme.consoleTheme.commentBody;
       alertStyle.color = consoleTheme.consoleTheme.commentRubricCommentNeutral;
     }
@@ -1256,7 +1245,17 @@ const Comment: React.FC<ICommentProps> = (props) => {
         ? `+${pointsAbs} ${pointUnit}`
         : `0 ${pointUnit}`;
 
-    const pointTagColor = isPenalty ? 'volcano' : isBonus ? 'green' : 'default';
+    // antd's volcano and green presets fall short of AA on the light theme and are bright chips on the dark one
+    const isLightTheme = consoleTheme.consoleTheme === consoleThemes.light;
+    const pointTagStyle = isPenalty
+      ? isLightTheme
+        ? RED_TAG
+        : DARK_RED_TAG
+      : isBonus
+        ? isLightTheme
+          ? GREEN_TAG
+          : DARK_GREEN_TAG
+        : undefined;
     const removeAction = commentElements.rubricCommentAction;
 
     commentElements.rubricComment = (
@@ -1274,11 +1273,13 @@ const Comment: React.FC<ICommentProps> = (props) => {
             }}
           >
             <Space size={8} wrap style={{ minWidth: 0 }}>
-              <Typography.Text strong style={{ wordBreak: 'break-word' }}>
+              <Typography.Text strong style={{ wordBreak: 'break-word', whiteSpace: 'normal' }}>
                 {rubricCategoryTitle || 'Rubric Comment'}
                 {props.rubricComment.text && ` | ${props.rubricComment.text}`}
               </Typography.Text>
-              <Tag color={pointTagColor}>{pointLabel}</Tag>
+              <Tag color={pointTagStyle ? undefined : 'default'} style={pointTagStyle}>
+                {pointLabel}
+              </Tag>
             </Space>
             {removeAction}
           </div>
@@ -1306,13 +1307,13 @@ const Comment: React.FC<ICommentProps> = (props) => {
   if (props.isStudent && props.rubricComment && props.studentFeedbackOn && capProvideFeedback !== false) {
     const feedbackScore = props.comment.feedback;
 
-    const handleMouseDownThumbsDown = (e: React.MouseEvent) => {
+    const handleThumbsDown = (e: React.MouseEvent) => {
       e.preventDefault();
       e.stopPropagation();
       updateFeedback(feedbackScore === -1 ? 0 : -1);
     };
 
-    const handleMouseDownThumbsUp = (e: React.MouseEvent) => {
+    const handleThumbsUp = (e: React.MouseEvent) => {
       e.preventDefault();
       e.stopPropagation();
       updateFeedback(feedbackScore === 1 ? 0 : 1);
@@ -1326,37 +1327,43 @@ const Comment: React.FC<ICommentProps> = (props) => {
           marginTop: '0px',
         }}
       >
-        <CPButton
-          onMouseDown={handleMouseDownThumbsDown}
-          style={{
-            width: '50%',
-            padding: '8px',
-            cursor: 'pointer',
-            backgroundColor: feedbackScore === -1 ? '#ff4d4f' : '#f0f0f0',
-            color: feedbackScore === -1 ? 'white' : 'black',
-            border: '1px solid #d9d9d9',
-            borderRadius: '2px 0 0 0',
-          }}
-          title={feedbackScore === -1 ? 'Click to undo.' : 'I found this comment unhelpful.'}
-        >
-          👎
-        </CPButton>
-        <CPButton
-          onMouseDown={handleMouseDownThumbsUp}
-          style={{
-            width: '50%',
-            padding: '8px',
-            cursor: 'pointer',
-            backgroundColor: feedbackScore === 1 ? '#52c41a' : '#f0f0f0',
-            color: feedbackScore === 1 ? 'white' : 'black',
-            border: '1px solid #d9d9d9',
-            borderLeft: 'none',
-            borderRadius: '0 2px 0 0',
-          }}
-          title={feedbackScore === 1 ? 'Click to undo.' : 'I found this comment helpful.'}
-        >
-          👍
-        </CPButton>
+        <CPTooltip title={feedbackScore === -1 ? 'Click to undo.' : 'I found this comment unhelpful.'}>
+          <CPButton
+            onClick={handleThumbsDown}
+            aria-label="This comment was unhelpful"
+            aria-pressed={feedbackScore === -1}
+            style={{
+              width: '50%',
+              padding: '8px',
+              cursor: 'pointer',
+              backgroundColor: feedbackScore === -1 ? '#cf1322' : '#f0f0f0',
+              color: feedbackScore === -1 ? 'white' : 'black',
+              border: '1px solid #d9d9d9',
+              borderRadius: '2px 0 0 0',
+            }}
+          >
+            <DislikeOutlined />
+          </CPButton>
+        </CPTooltip>
+        <CPTooltip title={feedbackScore === 1 ? 'Click to undo.' : 'I found this comment helpful.'}>
+          <CPButton
+            onClick={handleThumbsUp}
+            aria-label="This comment was helpful"
+            aria-pressed={feedbackScore === 1}
+            style={{
+              width: '50%',
+              padding: '8px',
+              cursor: 'pointer',
+              backgroundColor: feedbackScore === 1 ? '#198665' : '#f0f0f0',
+              color: feedbackScore === 1 ? 'white' : 'black',
+              border: '1px solid #d9d9d9',
+              borderLeft: 'none',
+              borderRadius: '0 2px 0 0',
+            }}
+          >
+            <LikeOutlined />
+          </CPButton>
+        </CPTooltip>
       </div>
     );
   }
@@ -1401,6 +1408,7 @@ const Comment: React.FC<ICommentProps> = (props) => {
           type="text"
           icon={<PushpinOutlined />}
           size="small"
+          aria-label="Pin comment"
           onClick={onPinClick}
           disabled={!text}
         />
@@ -1451,6 +1459,12 @@ const Comment: React.FC<ICommentProps> = (props) => {
         onKeyDown={onKeyDown}
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
+        onFocus={() => setHasFocusWithin(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) {
+            setHasFocusWithin(false);
+          }
+        }}
         data-status={status}
       >
         <Card

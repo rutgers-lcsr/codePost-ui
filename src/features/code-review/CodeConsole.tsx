@@ -451,6 +451,7 @@ const CodeConsole: React.FC<ICodeConsoleProps> = (props) => {
     siderIcons,
     siderTitles,
     siderTooltips,
+    siderLabels,
     panelDefaultWidths,
   } = layout;
 
@@ -518,6 +519,7 @@ const CodeConsole: React.FC<ICodeConsoleProps> = (props) => {
             siderIcons={siderIcons}
             siderTitles={siderTitles}
             siderTooltips={siderTooltips}
+            siderLabels={siderLabels}
             content={content}
             editRubricMode={editRubricMode}
             panelDefaultWidths={panelDefaultWidths}

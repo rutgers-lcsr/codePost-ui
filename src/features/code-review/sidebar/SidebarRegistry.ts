@@ -59,6 +59,8 @@ export interface SidebarPanelDefinition {
   icon: React.ComponentType<{ style?: React.CSSProperties }>;
   /** Title shown in the sidebar header */
   title: React.ReactNode | string;
+  /** Plain-text name for the icon button; needed when `title` is an element rather than a string */
+  label?: string;
   /** Tooltip shown on the icon button */
   tooltip: React.ReactNode | string;
   /** Render the panel content. Receives the layout config for conditional props. */

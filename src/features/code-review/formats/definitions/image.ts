@@ -22,7 +22,7 @@ export const imageFileType: FileTypeDefinition = {
   },
   renderStrategy: 'rich',
   editMode: 'none',
-  commentLabel: (startLine: number) => `Cell ${startLine + 1}`,
+  commentLabel: () => 'Image',
   panelClassName: 'code--markdown',
   resolveCommentKind: () => 'image',
   executableExtensions: [],

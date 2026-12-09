@@ -506,11 +506,11 @@ const Comments: React.FC<ICommentsCoreProps & ICommentsEditProps> = (props) => {
       <div
         style={{
           top: '40vh',
-          maxWidth: 250,
           textAlign: 'center',
           whiteSpace: 'normal',
           position: 'absolute',
-          left: 35,
+          left: 16,
+          right: 16,
           color: context.consoleTheme.text,
         }}
       >

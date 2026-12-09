@@ -2,6 +2,8 @@
 import { Badge as AntBadge } from 'antd';
 import { colors } from '../../theme';
 
+const NEUTRAL_BADGE = '#6a737d';
+
 type BadgeSize = 'standard' | 'small';
 type BadgeStyle = 'neutral' | 'positive' | 'negative';
 
@@ -63,7 +65,8 @@ const Badge: React.FC<IBadgeProps> = (props) => {
         return colors.actionRed; // actionRed
       case 'neutral':
       default:
-        return undefined; // Let CSS handle it
+        // Grey, not antd's default red: zero points is not a deduction
+        return NEUTRAL_BADGE;
     }
   };
 

@@ -829,7 +829,7 @@ const Markdown = (props: ICodeContentCoreProps & ICodeContentEditProps & IMarkdo
         <div
           style={{
             display: 'inline-block',
-            fontSize: '11px',
+            fontSize: '12px',
             fontWeight: 600,
             color: '#fff',
             backgroundColor: '#ff4d4f',
@@ -841,7 +841,7 @@ const Markdown = (props: ICodeContentCoreProps & ICodeContentEditProps & IMarkdo
         >
           Removed
         </div>
-        <div style={{ fontSize: '11px', color: markdownTheme.text, opacity: 0.6, marginBottom: '4px' }}>
+        <div style={{ fontSize: '12px', color: markdownTheme.text, opacity: 0.6, marginBottom: '4px' }}>
           Cell {entry.editedIndex + 1}
         </div>
         <div
@@ -1257,7 +1257,7 @@ const CellDiffOriginal: React.FC<{
           background: 'none',
           border: 'none',
           cursor: 'pointer',
-          fontSize: '11px',
+          fontSize: '12px',
           fontWeight: 600,
           color: status === 'removed' ? '#ff4d4f' : '#1890ff',
           padding: '2px 0',
@@ -1507,7 +1507,7 @@ const MarkdownDiv = (props: MarkdownNodeProps) => {
             <div
               style={{
                 display: 'inline-block',
-                fontSize: '11px',
+                fontSize: '12px',
                 fontWeight: 600,
                 color: '#fff',
                 backgroundColor: diffBadgeColor,

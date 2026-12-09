@@ -97,7 +97,7 @@ function VariantRobustnessPanel() {
                     <Typography.Text strong style={{ fontSize: 12 }}>
                       stdout
                     </Typography.Text>
-                    <pre style={{ whiteSpace: 'pre-wrap', fontSize: 11, margin: '4px 0 8px' }}>{result.stdout}</pre>
+                    <pre style={{ whiteSpace: 'pre-wrap', fontSize: 12, margin: '4px 0 8px' }}>{result.stdout}</pre>
                   </>
                 )}
                 {result.stderr && (
@@ -105,7 +105,7 @@ function VariantRobustnessPanel() {
                     <Typography.Text strong style={{ fontSize: 12 }}>
                       stderr
                     </Typography.Text>
-                    <pre style={{ whiteSpace: 'pre-wrap', fontSize: 11, margin: '4px 0 0' }}>{result.stderr}</pre>
+                    <pre style={{ whiteSpace: 'pre-wrap', fontSize: 12, margin: '4px 0 0' }}>{result.stderr}</pre>
                   </>
                 )}
               </div>
@@ -123,7 +123,7 @@ export function variantRobustnessDef(_config: LayoutConfig): SidebarPanelDefinit
     order: 25,
     icon: SafetyCertificateOutlined,
     title: 'Variant Check',
-    tooltip: 'Autograder variant-robustness reruns (staff only)',
+    tooltip: 'Variant Check: autograder reruns on every other dataset variant',
     visible: (cfg) => !cfg.isStudentView && !cfg.isFilesOnly && cfg.showTests,
     defaultWidth: 500,
     render: () => <VariantRobustnessPanel />,

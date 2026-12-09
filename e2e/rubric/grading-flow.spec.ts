@@ -37,7 +37,7 @@ test('a grader claims, grades with a rubric comment and finalizes; after release
 
   // 3. Finalize.
   const finalized = grade.waitForResponse((r) => ['PATCH', 'PUT'].includes(r.request().method()) && /\/submissions\/\d+\//.test(r.url()));
-  await grade.getByRole('switch', { name: 'Click to Finalize' }).click();
+  await grade.getByRole('switch', { name: 'Finalized' }).click();
   // The course wants two comments per submission; finalizing with one asks for confirmation.
   await grade.getByRole('dialog').getByRole('button', { name: 'OK' }).click();
   expect((await finalized).ok()).toBeTruthy();

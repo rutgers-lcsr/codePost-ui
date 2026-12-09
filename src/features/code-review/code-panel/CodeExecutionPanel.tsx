@@ -381,7 +381,7 @@ const CodeExecutionPanel: React.FC<CodeExecutionPanelProps> = ({ file, readOnly 
                             <Text type="secondary" style={{ fontSize: '12px' }}>
                               In [{cell.execution_count ?? ' '}]:
                             </Text>
-                            <Tag color="blue" style={{ fontSize: '10px', margin: 0 }}>
+                            <Tag color="blue" style={{ fontSize: '12px', margin: 0 }}>
                               Cell {index + 1}
                             </Tag>
                           </div>
@@ -444,7 +444,7 @@ const CodeExecutionPanel: React.FC<CodeExecutionPanelProps> = ({ file, readOnly 
                                       <Alert
                                         message={`${output.ename}: ${output.evalue}`}
                                         description={
-                                          <pre style={{ fontSize: '11px', margin: 0 }}>
+                                          <pre style={{ fontSize: '12px', margin: 0 }}>
                                             {output.traceback?.join('\n')}
                                           </pre>
                                         }

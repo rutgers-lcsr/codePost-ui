@@ -50,7 +50,8 @@ import ReactMarkdown from 'react-markdown';
 /* codePost imports */
 import type { AssignmentType, AnonymousSubmissionType, StudentSubmissionType } from '../../../types/models';
 
-import { ConsoleThemeContext } from '../../../styles/abstracts/_console-theme-context';
+import { ConsoleThemeContext, consoleThemes } from '../../../styles/abstracts/_console-theme-context';
+import { RED_TAG } from '../../../theme/tagStyles';
 
 import { osControlKey } from '../../../components/core/operatingSystem';
 import CPButton from '../../../components/core/CPButton';
@@ -181,7 +182,7 @@ const SubmissionInfo = ({ mode }: { mode: SubmissionInfoMode }) => {
                   <div>
                     <Text
                       style={{
-                        fontSize: 11,
+                        fontSize: 12,
                         display: 'block',
                         color: consoleTheme.siderMenuItemColor,
                         fontWeight: 600,
@@ -203,7 +204,7 @@ const SubmissionInfo = ({ mode }: { mode: SubmissionInfoMode }) => {
                   <div>
                     <Text
                       style={{
-                        fontSize: 11,
+                        fontSize: 12,
                         display: 'block',
                         color: consoleTheme.siderMenuItemColor,
                         fontWeight: 600,
@@ -218,7 +219,16 @@ const SubmissionInfo = ({ mode }: { mode: SubmissionInfoMode }) => {
                         <CodePostDate datetime={assignment.uploadDueDate} />
                       </Text>
                       {isLate && (
-                        <Tag color="volcano" style={{ margin: 0, fontSize: 10, lineHeight: '16px' }}>
+                        <Tag
+                          color={consoleTheme === consoleThemes.light ? undefined : 'volcano'}
+                          style={{
+                            // antd's volcano preset falls short of AA on the light theme
+                            ...(consoleTheme === consoleThemes.light ? RED_TAG : undefined),
+                            margin: 0,
+                            fontSize: 12,
+                            lineHeight: '18px',
+                          }}
+                        >
                           LATE {daysLate}d
                         </Tag>
                       )}
@@ -276,7 +286,7 @@ const SubmissionInfo = ({ mode }: { mode: SubmissionInfoMode }) => {
         <div>
           <div
             style={{
-              fontSize: 11,
+              fontSize: 12,
               fontWeight: 600,
               textTransform: 'uppercase',
               color: consoleTheme.siderMenuItemColor,
@@ -292,7 +302,7 @@ const SubmissionInfo = ({ mode }: { mode: SubmissionInfoMode }) => {
           <div>
             <div
               style={{
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: 600,
                 textTransform: 'uppercase',
                 color: consoleTheme.siderMenuItemColor,
@@ -315,7 +325,7 @@ const SubmissionInfo = ({ mode }: { mode: SubmissionInfoMode }) => {
           <div>
             <div
               style={{
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: 600,
                 textTransform: 'uppercase',
                 color: consoleTheme.siderMenuItemColor,
@@ -689,7 +699,7 @@ const GraderRegrade = (props: IGraderRegradeProps) => {
     <div>
       <div
         style={{
-          fontSize: 11,
+          fontSize: 12,
           fontWeight: 600,
           textTransform: 'uppercase',
           color: consoleTheme.siderMenuItemColor,
@@ -711,7 +721,7 @@ const GraderRegrade = (props: IGraderRegradeProps) => {
               {isClosed ? 'Closed' : isClaimed ? `Claimed by ${props.submission.questionResponder}` : 'Open'}
             </Tag>
             {props.submission.questionDate && (
-              <Text style={{ fontSize: 11, color: consoleTheme.siderMenuItemColor }}>
+              <Text style={{ fontSize: 12, color: consoleTheme.siderMenuItemColor }}>
                 <CodePostDate datetime={props.submission.questionDate} />
               </Text>
             )}
@@ -725,11 +735,11 @@ const GraderRegrade = (props: IGraderRegradeProps) => {
             <>
               <Divider style={{ margin: '4px 0' }} />
               <div>
-                <Text style={{ fontSize: 11, color: consoleTheme.siderMenuItemColor, fontWeight: 600 }}>
+                <Text style={{ fontSize: 12, color: consoleTheme.siderMenuItemColor, fontWeight: 600 }}>
                   {props.submission.questionResponder ?? 'Response'}
                 </Text>
                 {props.submission.responseDate && (
-                  <Text style={{ fontSize: 11, color: consoleTheme.siderMenuItemColor, marginLeft: 8 }}>
+                  <Text style={{ fontSize: 12, color: consoleTheme.siderMenuItemColor, marginLeft: 8 }}>
                     <CodePostDate datetime={props.submission.responseDate} />
                   </Text>
                 )}
@@ -754,7 +764,7 @@ const GraderRegrade = (props: IGraderRegradeProps) => {
               <div style={{ display: 'flex', gap: 4, justifyContent: 'flex-end' }}>
                 <Button
                   size="small"
-                  style={{ fontSize: 11, padding: '0 6px', height: 22 }}
+                  style={{ fontSize: 12, padding: '0 6px', height: 22 }}
                   onClick={() => {
                     setIsEditing(false);
                     setResponseText(props.submission.questionResponse ?? '');
@@ -764,7 +774,7 @@ const GraderRegrade = (props: IGraderRegradeProps) => {
                 </Button>
                 <Button
                   size="small"
-                  style={{ fontSize: 11, padding: '0 6px', height: 22 }}
+                  style={{ fontSize: 12, padding: '0 6px', height: 22 }}
                   loading={isLoading}
                   onClick={() => handleSubmit(false)}
                 >
@@ -773,7 +783,7 @@ const GraderRegrade = (props: IGraderRegradeProps) => {
                 <Button
                   type="primary"
                   size="small"
-                  style={{ fontSize: 11, padding: '0 6px', height: 22 }}
+                  style={{ fontSize: 12, padding: '0 6px', height: 22 }}
                   loading={isLoading}
                   onClick={() => handleSubmit(true)}
                   disabled={!responseText.trim()}
@@ -791,7 +801,7 @@ const GraderRegrade = (props: IGraderRegradeProps) => {
                 <Button
                   type="primary"
                   size="small"
-                  style={{ fontSize: 11, padding: '0 6px', height: 22 }}
+                  style={{ fontSize: 12, padding: '0 6px', height: 22 }}
                   loading={isLoading}
                   onClick={handleClaim}
                 >
@@ -801,7 +811,7 @@ const GraderRegrade = (props: IGraderRegradeProps) => {
               {isClaimedByMe && !isClosed && (
                 <Button
                   size="small"
-                  style={{ fontSize: 11, padding: '0 6px', height: 22 }}
+                  style={{ fontSize: 12, padding: '0 6px', height: 22 }}
                   loading={isLoading}
                   onClick={handleRelease}
                 >
@@ -812,7 +822,7 @@ const GraderRegrade = (props: IGraderRegradeProps) => {
                 <Button
                   type="primary"
                   size="small"
-                  style={{ fontSize: 11, padding: '0 6px', height: 22 }}
+                  style={{ fontSize: 12, padding: '0 6px', height: 22 }}
                   onClick={() => setIsEditing(true)}
                 >
                   {hasResponse ? 'Edit Response' : 'Respond'}
@@ -821,7 +831,7 @@ const GraderRegrade = (props: IGraderRegradeProps) => {
               {isClosed && (isClaimedByMe || props.isCourseAdmin) && (
                 <Button
                   size="small"
-                  style={{ fontSize: 11, padding: '0 6px', height: 22 }}
+                  style={{ fontSize: 12, padding: '0 6px', height: 22 }}
                   loading={isLoading}
                   onClick={handleReopen}
                 >
@@ -1135,11 +1145,12 @@ const SubmissionInfoTooltip: React.FC<{
         <AntBadge
           count={'LATE'}
           style={{
-            backgroundColor: '#ff4d4f',
+            // White text needs the darker red to clear AA
+            backgroundColor: '#cf1322',
             color: '#fff',
             boxShadow: '0 0 0 1px #d9d9d9 inset',
-            fontSize: '10px',
-            lineHeight: '16px',
+            fontSize: '12px',
+            lineHeight: '18px',
             padding: '0 4px',
           }}
         />

@@ -35,8 +35,12 @@ const shortcuts: IShortcutCategory[] = [
         keys: ['COMMAND', 'SHIFT', 'h'],
       },
       {
+        name: 'Toggle Sidebar',
+        keys: ['COMMAND', 'b'],
+      },
+      {
         name: 'Dark Mode',
-        keys: ['COMMAND', 'i'],
+        keys: ['COMMAND', 'SHIFT', 'l'],
       },
       {
         name: 'View Grade Breakdown',
@@ -101,8 +105,8 @@ const shortcuts: IShortcutCategory[] = [
         keys: ['COMMAND', '[', 'SLASH', ']'],
       },
       {
-        name: 'Delete Comment',
-        keys: ['COMMAND', 'd', 'SLASH', 'COMMAND', 'd'],
+        name: 'Delete Comment (again to confirm)',
+        keys: ['COMMAND', 'd'],
       },
 
       {

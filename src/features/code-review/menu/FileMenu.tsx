@@ -57,6 +57,7 @@ import CPTooltip from '../../../components/core/CPTooltip';
 import { tooltips } from '../../../components/core/tooltips';
 
 import { ConsoleThemeContext, consoleThemes } from '../../../styles/abstracts/_console-theme-context';
+import { DARK_GREEN_TAG, DARK_RED_TAG, GREEN_TAG, RED_TAG } from '../../../theme/tagStyles';
 
 import * as CodeConsoleUtils from '../codeConsoleUtils';
 
@@ -354,7 +355,7 @@ const FileMenu: React.FC<IFileMenuProps> = ({ isFilesOnly }) => {
               label: (
                 <div className="display-flex align-items-center justify-content-space-between">
                   <div style={{ lineHeight: 1.5, marginTop: 4 }}>
-                    <div style={{ fontSize: 10, fontStyle: 'italic' }}>Current Version</div>
+                    <div style={{ fontSize: 12, fontStyle: 'italic' }}>Current Version</div>
                     <div>{dayjs(currentFile.created).format('lll')}</div>
                   </div>
                   {currentFileNumComments > 0 ? (
@@ -425,18 +426,14 @@ const FileMenu: React.FC<IFileMenuProps> = ({ isFilesOnly }) => {
 
   // FILE MENU HELPER - BADGE STYLING
   const buildFileBadges = useCallback(
-    (file: FileWithId, commentCount: number, deductions: number, bonuses: number) => {
-      let faded = true;
-      if (selectedFile && selectedFile.id === file.id) {
-        faded = false;
-      }
-
+    (commentCount: number, deductions: number, bonuses: number) => {
+      // AA tag colours on the light theme, at full strength so the text keeps its contrast
       const tags = [];
 
       if (!hidePoints && bonuses > 0) {
         tags.push(
           <CPTooltip key="bonus" title={tooltips.console.fileMenu.bonuses} hideThisOnHideTips={true}>
-            <Tag color="success" style={{ margin: 0, opacity: faded ? 0.7 : 1 }}>
+            <Tag style={{ ...(isDarkTheme ? DARK_GREEN_TAG : GREEN_TAG), margin: 0 }}>
               +{parseFloat(bonuses.toFixed(2))}
             </Tag>
           </CPTooltip>,
@@ -446,7 +443,7 @@ const FileMenu: React.FC<IFileMenuProps> = ({ isFilesOnly }) => {
       if (!hidePoints && deductions > 0) {
         tags.push(
           <CPTooltip key="deduction" title={tooltips.console.fileMenu.deductions} hideThisOnHideTips={true}>
-            <Tag color="error" style={{ margin: 0, opacity: faded ? 0.7 : 1 }}>
+            <Tag style={{ ...(isDarkTheme ? DARK_RED_TAG : RED_TAG), margin: 0 }}>
               {parseFloat((deductions * -1).toFixed(2))}
             </Tag>
           </CPTooltip>,
@@ -462,7 +459,6 @@ const FileMenu: React.FC<IFileMenuProps> = ({ isFilesOnly }) => {
                 borderColor: 'transparent',
                 backgroundColor: 'rgba(0,0,0,0.05)',
                 color: consoleTheme.consoleTheme.text,
-                opacity: faded ? 0.7 : 1,
               }}
             >
               {commentCount}
@@ -471,8 +467,10 @@ const FileMenu: React.FC<IFileMenuProps> = ({ isFilesOnly }) => {
         );
       }
 
+      // Hidden from assistive tech: the row's summary label already says these numbers in words
       return (
         <div
+          aria-hidden="true"
           style={{
             position: 'absolute',
             right: '12px',
@@ -486,7 +484,7 @@ const FileMenu: React.FC<IFileMenuProps> = ({ isFilesOnly }) => {
         </div>
       );
     },
-    [selectedFile, hidePoints, consoleTheme],
+    [hidePoints, consoleTheme, isDarkTheme],
   );
 
   // FILE MENU BUILD
@@ -554,12 +552,12 @@ const FileMenu: React.FC<IFileMenuProps> = ({ isFilesOnly }) => {
                 {oldVersionsMenu}
               </div>
             </div>
-            {!shrunkSider ? buildFileBadges(file, commentCount, deductions, bonuses) : <div aria-hidden="true" />}
+            {!shrunkSider ? buildFileBadges(commentCount, deductions, bonuses) : <div aria-hidden="true" />}
           </div>
         );
 
         const badgeStyle = {
-          fontSize: 10,
+          fontSize: 12,
           padding: '0 2px',
           opacity: selectedFile && selectedFile.id === file.id ? 1 : 0.7,
         };

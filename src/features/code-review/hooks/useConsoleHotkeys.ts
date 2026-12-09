@@ -111,14 +111,9 @@ export function useConsoleHotkeys({ setState }: UseConsoleHotkeysOptions): UseCo
         KeyH: 'template-menu',
       };
 
+      // The help shortcut (Ctrl+/ and Ctrl+?) is handled in handleCursor. Both handlers run on every keydown,
+      // so a second toggle here would close the help again.
       if (triggerKey && e.shiftKey) {
-        if (e.code === 'Slash') {
-          e.preventDefault();
-          e.stopPropagation();
-          useCodeConsoleStore.getState().setShowHelpModal(!useCodeConsoleStore.getState().showHelpModal);
-          return;
-        }
-
         const targetTab = SIDEBAR_TAB_SHORTCUTS[e.code];
         if (targetTab) {
           e.preventDefault();

@@ -50,10 +50,10 @@ export default function SplitScreen({ children, initialLeftWidth = 50, minLeftWi
       <div
         className="split-screen-pane"
         style={{
+          // Shrinks (down to its minimum) before the right pane is pushed past the container's edge.
           width: `${leftWidth}%`,
           minWidth: minLeftWidth != null ? `${minLeftWidth}px` : '200px',
           overflow: 'hidden',
-          flexShrink: 0,
         }}
       >
         {leftChild && <>{leftChild}</>}

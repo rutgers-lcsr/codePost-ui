@@ -172,9 +172,9 @@ Days Late (After Credit):  ${daysLateAfterCredit}
         const newIsFinalized = !oldState.submission!.isFinalized;
 
         if (newIsFinalized) {
-          message.success('Succcessfully finalized submission');
+          message.success('Successfully finalized submission');
         } else {
-          message.success('Succcessfully unfinalized submission');
+          message.success('Successfully unfinalized submission');
         }
 
         return {
@@ -288,7 +288,7 @@ Days Late (After Credit):  ${daysLateAfterCredit}
         window.open(url, '_self');
         message.success('Successfully claimed another submission. Start reviewing!');
       } else {
-        message.success('The ungraded queue is empty, so there are no more submissions to claim.');
+        message.info('The ungraded queue is empty, so there are no more submissions to claim.');
       }
     }
   }, [fetchSubmission]);

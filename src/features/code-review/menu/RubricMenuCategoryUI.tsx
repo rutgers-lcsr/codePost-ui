@@ -200,7 +200,7 @@ const RubricMenuCategoryUI = ({
           backgroundColor: consoleTheme.siderSubmenuTitleBg,
           color: consoleTheme.text,
           border: consoleTheme.siderSubmenuBorder,
-          fontSize: '10.5px',
+          fontSize: '12px',
         }}
       >
         Max: {formattedPointLimit}
@@ -311,7 +311,7 @@ const RubricMenuCategoryUI = ({
                 style={{
                   width: '100%',
                   marginTop: '2px',
-                  fontSize: '11px',
+                  fontSize: '12px',
                   color: consoleTheme.siderMenuItemColor,
                   lineHeight: '1.2',
                 }}

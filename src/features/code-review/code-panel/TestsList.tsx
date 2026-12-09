@@ -571,7 +571,6 @@ const TestsList: React.FC<TestsListProps> = ({
       marginBottom: 8,
       borderRadius: 6,
       border: `1px solid ${isDarkTheme ? darkBorder : colors.border}`,
-      borderLeft: `4px solid ${colors.main}`,
       backgroundColor: isDarkTheme ? darkSurface : '#ffffff',
       transition: 'all 0.2s ease',
       boxShadow: isDarkTheme ? '0 1px 2px rgba(0,0,0,0.2)' : '0 1px 2px rgba(0,0,0,0.03)',
@@ -663,7 +662,7 @@ const TestsList: React.FC<TestsListProps> = ({
                 <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 2, color: mutedText }}>
                   {passedCount} of {totalCount} hidden test{totalCount === 1 ? '' : 's'} passed
                 </Text>
-                <Text type="secondary" style={{ fontSize: 11, display: 'block', marginTop: 2, color: mutedText }}>
+                <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 2, color: mutedText }}>
                   Hidden tests count toward your grade. Individual test names, logs, and explanations are not shown.
                 </Text>
               </div>
@@ -736,7 +735,7 @@ const TestsList: React.FC<TestsListProps> = ({
               border: `1px solid ${isDarkTheme ? darkBorder : '#d9d9d9'}`,
               background: isDarkTheme ? 'rgba(0,0,0,0.25)' : '#fafafa',
               fontFamily: 'monospace',
-              fontSize: 11,
+              fontSize: 12,
               whiteSpace: 'pre-wrap',
               maxHeight: 260,
               overflow: 'auto',
@@ -864,7 +863,7 @@ const TestsList: React.FC<TestsListProps> = ({
                 <Tag
                   style={{
                     margin: 0,
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: 500,
                     color: statusColor.main,
                     borderColor: statusColor.border,
@@ -873,7 +872,7 @@ const TestsList: React.FC<TestsListProps> = ({
                 >
                   {result ? `${currentScore}/${maxScore} pts` : 'Not Run'}
                 </Tag>
-                <div style={{ fontSize: 10, color: mutedText, marginTop: 2, textAlign: 'right' }}>
+                <div style={{ fontSize: 12, color: mutedText, marginTop: 2, textAlign: 'right' }}>
                   {outcomeLabels[outcome]}
                 </div>
               </div>
@@ -893,7 +892,7 @@ const TestsList: React.FC<TestsListProps> = ({
                   <Badge
                     status="processing"
                     text={
-                      <Text type="secondary" style={{ fontSize: 11, color: mutedText }}>
+                      <Text type="secondary" style={{ fontSize: 12, color: mutedText }}>
                         Linked:{' '}
                         <Text strong style={{ color: emphasisText }}>
                           {itemDetails.text}
@@ -942,7 +941,7 @@ const TestsList: React.FC<TestsListProps> = ({
                           )}
                           <Text style={{ fontSize: 12, color: consoleTheme.text }}>{pr.name}</Text>
                         </div>
-                        <Text type="secondary" style={{ fontSize: 11, color: mutedText }}>
+                        <Text type="secondary" style={{ fontSize: 12, color: mutedText }}>
                           {pr.score}/{pr.maxScore}
                         </Text>
                       </div>
@@ -966,7 +965,7 @@ const TestsList: React.FC<TestsListProps> = ({
                     border: `1px solid ${statusColors.error.border}`,
                     borderRadius: 4,
                     fontFamily: 'monospace',
-                    fontSize: 11,
+                    fontSize: 12,
                     color: statusColors.error.main,
                     whiteSpace: 'pre-wrap',
                   }}
@@ -1030,7 +1029,7 @@ const TestsList: React.FC<TestsListProps> = ({
                   padding: '4px 12px',
                   backgroundColor: isDarkTheme ? 'rgba(255,255,255,0.05)' : '#f5f5f5',
                   borderBottom: `1px solid ${isDarkTheme ? darkBorder : '#f0f0f0'}`,
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: 600,
                   color: emphasisText,
                 }}
@@ -1041,7 +1040,7 @@ const TestsList: React.FC<TestsListProps> = ({
             <pre
               style={{
                 fontFamily: 'monospace',
-                fontSize: 11,
+                fontSize: 12,
                 whiteSpace: 'pre-wrap',
                 padding: '8px 12px',
                 margin: 0,
@@ -1159,7 +1158,8 @@ const TestsList: React.FC<TestsListProps> = ({
                 type="secondary"
                 code
                 style={{
-                  fontSize: 11,
+                  // antd draws a code chip at 85% of this, so 14 lands on 12px
+                  fontSize: 14,
                   marginTop: 2,
                   color: mutedText,
                   whiteSpace: 'nowrap',
@@ -1273,7 +1273,7 @@ const TestsList: React.FC<TestsListProps> = ({
                     <pre
                       style={{
                         fontFamily: 'monospace',
-                        fontSize: 11,
+                        fontSize: 12,
                         whiteSpace: 'pre-wrap',
                         padding: '8px 12px',
                         margin: 0,
@@ -1419,7 +1419,16 @@ const TestsList: React.FC<TestsListProps> = ({
         <div style={{ marginBottom: 16 }}>
           <Progress
             percent={Math.round((passedTests / totalTests) * 100)}
-            status={failedTests + errorTests > 0 ? 'exception' : passedTests === totalTests ? 'success' : 'active'}
+            // Red only when nothing passed; a partly passing run keeps the neutral bar
+            status={
+              failedTests + errorTests > 0
+                ? passedTests === 0
+                  ? 'exception'
+                  : 'normal'
+                : passedTests === totalTests
+                  ? 'success'
+                  : 'active'
+            }
             format={() => (
               <span style={{ color: consoleTheme.text }}>
                 {passedTests}/{totalTests}

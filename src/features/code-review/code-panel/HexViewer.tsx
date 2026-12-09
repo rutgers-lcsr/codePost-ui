@@ -93,7 +93,7 @@ export const HexViewer: React.FC<HexViewerProps> = ({ bytes, isDark }) => {
           padding: '4px 12px',
           borderBottom: `1px solid ${borderColor}`,
           color: isDark ? '#888' : '#999',
-          fontSize: 11,
+          fontSize: 12,
           userSelect: 'none',
         }}
       >
@@ -147,7 +147,7 @@ export const HexViewer: React.FC<HexViewerProps> = ({ bytes, isDark }) => {
           padding: '4px 12px',
           borderTop: `1px solid ${borderColor}`,
           color: isDark ? '#666' : '#aaa',
-          fontSize: 11,
+          fontSize: 12,
           userSelect: 'none',
         }}
       >

@@ -15,6 +15,7 @@ export function filesDef(_config: LayoutConfig): SidebarPanelDefinition {
     order: 30,
     icon: FileOutlined,
     title: <FilesPanelTitle />,
+    label: 'Files',
     tooltip: <FilesPanelTooltip />,
     visible: () => true,
     render: () => <FilesPanel config={_config} />,

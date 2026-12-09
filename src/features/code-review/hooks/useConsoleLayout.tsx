@@ -1,7 +1,7 @@
 // Copyright © 2026 Rutgers, the State University of New Jersey. All rights reserved except as defined by the Rutgers Non-Commercial License, included with this software.
 import * as React from 'react';
 import { commentIdFromSearch } from '../codeConsoleUtils';
-import { useLocation } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { Empty, Tag } from 'antd';
 
 import type { SubmissionFile } from '../../../api-client';
@@ -14,6 +14,7 @@ import type { ExecutionResult as ExecutionResultType } from '../../../utils/file
 import type { TestCaseType, SuggestedCommentType } from '../../../types/models';
 import type { PromptMeta } from './useAiAssistance';
 import layoutVars from '../../../styles/layout/_layoutVars';
+import { ORANGE_TAG } from '../../../theme/tagStyles';
 
 import CPButton from '../../../components/core/CPButton';
 
@@ -34,6 +35,7 @@ import {
   FinalizeButton,
   GradeButton,
   HeaderMenu,
+  NextSubmissionButton,
   StatusTags,
   SubheaderTitle,
   ViewAsStudent,
@@ -123,6 +125,7 @@ export interface ConsoleLayout {
   siderIcons: Array<React.ComponentType<{ style?: React.CSSProperties }>>;
   siderTitles: Array<React.ReactNode | string>;
   siderTooltips: Array<React.ReactNode | string>;
+  siderLabels?: Array<string | undefined>;
   panelDefaultWidths: Record<string, number>;
 }
 
@@ -171,6 +174,7 @@ export function useConsoleLayout(props: UseConsoleLayoutProps): ConsoleLayout | 
 
   const toolbar = (
     <ConsoleToolbar
+      key="toolbar"
       selectedFile={selectedFile}
       isEditMode={isEditMode}
       wordWrap={wordWrap}
@@ -258,10 +262,14 @@ export function useConsoleLayout(props: UseConsoleLayoutProps): ConsoleLayout | 
                     Retry
                   </CPButton>
                 </>
-              ) : permissionLevel === PERMISSION_LEVEL.NOT_FOUND ? (
-                "Whoops! This submission doesn't exist...😔"
               ) : (
-                "Whoops! Looks like you don't have access to this submission...😔, If you submitted this assignment, your submission might still be under review. please check back later after its finalized!"
+                <>
+                  {permissionLevel === PERMISSION_LEVEL.NOT_FOUND
+                    ? "This submission doesn't exist. It may have been deleted, or the link may be wrong."
+                    : "You don't have access to this submission. If it's yours, it may still be under review: check back once it has been finalized."}
+                  <br />
+                  <Link to="/">Go to Home</Link>
+                </>
               )}
             </span>
           }
@@ -383,12 +391,23 @@ export function useConsoleLayout(props: UseConsoleLayoutProps): ConsoleLayout | 
         canUnfinalize={true}
         isOnlyGrader={graders.length === 1}
       />,
+      ...(!props.inDemoMode
+        ? [
+            <NextSubmissionButton
+              key="next-submission"
+              claimSubmission={props.claimSubmission}
+              course={course}
+              isFinalized={!!submission?.isFinalized}
+              fallbackWidth={layoutVars.breakpoints.smallScreen.grade}
+            />,
+          ]
+        : []),
     ].filter(Boolean);
   } else if (config.isFilesOnly) {
     // Files-only header
     leftHeader = [
       <SubheaderTitle key="subheader-title" assignment={assignment} />,
-      <Tag key="files-only-notice" color="warning">
+      <Tag key="files-only-notice" style={ORANGE_TAG}>
         Files Only - Feedback not yet available
       </Tag>,
     ];
@@ -575,6 +594,7 @@ export function useConsoleLayout(props: UseConsoleLayoutProps): ConsoleLayout | 
   const siderIcons = visiblePanels.map((p) => p.icon);
   const siderTitles = visiblePanels.map((p) => p.title);
   const siderTooltips = visiblePanels.map((p) => p.tooltip);
+  const siderLabels = visiblePanels.map((p) => p.label ?? (typeof p.title === 'string' ? p.title : undefined));
   const panelDefaultWidths: Record<string, number> = {};
   for (const p of visiblePanels) {
     if (p.defaultWidth) {
@@ -591,6 +611,7 @@ export function useConsoleLayout(props: UseConsoleLayoutProps): ConsoleLayout | 
     siderIcons,
     siderTitles,
     siderTooltips,
+    siderLabels,
     panelDefaultWidths,
   };
 }

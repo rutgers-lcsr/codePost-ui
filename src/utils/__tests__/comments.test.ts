@@ -369,8 +369,8 @@ describe('getCommentLabel', () => {
     expect(getCommentLabel('jupyter', 0)).toBe('Cell 1');
   });
 
-  it('returns "Cell N" for image comments', () => {
-    expect(getCommentLabel('image', 0)).toBe('Cell 1');
+  it('returns "Image" for image comments', () => {
+    expect(getCommentLabel('image', 0)).toBe('Image');
   });
 
   it('returns "Page N" for pdf-page comments', () => {

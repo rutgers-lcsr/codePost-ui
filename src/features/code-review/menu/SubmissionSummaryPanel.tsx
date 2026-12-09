@@ -120,7 +120,7 @@ const SubmissionSummaryPanel: React.FC<SubmissionSummaryPanelProps> = ({
       >
         <span
           style={{
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: 600,
             letterSpacing: '0.04em',
             color: consoleTheme.commentAuthor,
@@ -130,7 +130,7 @@ const SubmissionSummaryPanel: React.FC<SubmissionSummaryPanelProps> = ({
           Summary
         </span>
         {summary.modified && (
-          <Text style={{ fontSize: 11, color: consoleTheme.commentAuthor }}>
+          <Text style={{ fontSize: 12, color: consoleTheme.commentAuthor }}>
             {new Date(summary.modified).toLocaleDateString()}
           </Text>
         )}
@@ -195,7 +195,7 @@ const SubmissionSummaryPanel: React.FC<SubmissionSummaryPanelProps> = ({
         <Text
           style={{
             display: 'block',
-            fontSize: 11,
+            fontSize: 12,
             color: consoleTheme.commentAuthor,
             marginTop: 12,
             paddingTop: 8,
@@ -229,7 +229,7 @@ const SubmissionSummaryPanel: React.FC<SubmissionSummaryPanelProps> = ({
 
 export const SubmissionSummaryTooltip: React.FC<{ hasSummary: boolean }> = ({ hasSummary }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-    <span>Summary</span>
+    <span>AI Summary</span>
     {hasSummary && <span style={{ fontSize: 9, fontWeight: 600, opacity: 0.7 }}>●</span>}
   </div>
 );

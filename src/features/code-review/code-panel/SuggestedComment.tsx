@@ -6,7 +6,8 @@ import BlockMarkdown from '../../../components/core/BlockMarkdown';
 import CPButton from '../../../components/core/CPButton';
 import CPTooltip from '../../../components/core/CPTooltip';
 import AIFeedbackWidget from '../../../components/core/AIFeedbackWidget';
-import { ConsoleThemeContext } from '../../../styles/abstracts/_console-theme-context';
+import { ConsoleThemeContext, consoleThemes } from '../../../styles/abstracts/_console-theme-context';
+import { DARK_GREEN_TAG, DARK_RED_TAG, GREEN_TAG, RED_TAG } from '../../../theme/tagStyles';
 import type { RubricCategoryType, SuggestedCommentType } from '../../../types/models';
 import type { RubricComment } from '../../../api-client';
 import type { FileType } from '../../../utils/file';
@@ -142,6 +143,9 @@ const SuggestedComment: React.FC<SuggestedCommentProps> = ({
 
   const busy = isAccepting || isRejecting;
 
+  // antd's volcano and green presets, and the light red and green below, fall short of AA on the light theme
+  const isLight = consoleTheme === consoleThemes.light;
+
   // Resolve rubric info if the suggestion references a rubricComment
   const rubricInfo = useMemo(() => {
     if (!suggestion.rubricComment || !allRubricComments || !rubricCategories) return null;
@@ -176,8 +180,9 @@ const SuggestedComment: React.FC<SuggestedCommentProps> = ({
       <div
         style={{
           display: 'flex',
+          flexWrap: 'wrap',
           alignItems: 'center',
-          gap: 8,
+          gap: '2px 8px',
           padding: '6px 12px',
           background: consoleTheme.commentTitle,
           borderBottom: `1px solid ${consoleTheme.commentTitleBorder}`,
@@ -185,7 +190,7 @@ const SuggestedComment: React.FC<SuggestedCommentProps> = ({
       >
         <span
           style={{
-            fontSize: 10,
+            fontSize: 12,
             fontWeight: 600,
             letterSpacing: '0.04em',
             color: consoleTheme.commentAuthor,
@@ -196,7 +201,7 @@ const SuggestedComment: React.FC<SuggestedCommentProps> = ({
         </span>
         <span
           style={{
-            fontSize: 11,
+            fontSize: 12,
             color: consoleTheme.commentAuthor,
             fontFamily: 'monospace',
           }}
@@ -206,14 +211,14 @@ const SuggestedComment: React.FC<SuggestedCommentProps> = ({
         {rubricInfo && (
           <CPTooltip title={`${rubricInfo.categoryName} | ${rubricInfo.rubricComment.text ?? ''}`}>
             <Tag
-              color={
-                rubricInfo.rubricComment.pointDelta > 0
-                  ? 'volcano'
-                  : rubricInfo.rubricComment.pointDelta < 0
-                    ? 'green'
-                    : 'default'
-              }
-              style={{ fontSize: 10, lineHeight: '16px', margin: 0 }}
+              color={rubricInfo.rubricComment.pointDelta === 0 ? 'default' : undefined}
+              style={{
+                ...(rubricInfo.rubricComment.pointDelta > 0 ? (isLight ? RED_TAG : DARK_RED_TAG) : undefined),
+                ...(rubricInfo.rubricComment.pointDelta < 0 ? (isLight ? GREEN_TAG : DARK_GREEN_TAG) : undefined),
+                fontSize: 12,
+                lineHeight: '18px',
+                margin: 0,
+              }}
             >
               {rubricInfo.categoryName}
             </Tag>
@@ -228,10 +233,16 @@ const SuggestedComment: React.FC<SuggestedCommentProps> = ({
             <span
               style={{
                 marginLeft: 'auto',
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: 600,
                 fontFamily: 'monospace',
-                color: displayPoints < 0 ? '#f87171' : '#4ade80',
+                color: isLight
+                  ? displayPoints < 0
+                    ? RED_TAG.color
+                    : GREEN_TAG.color
+                  : displayPoints < 0
+                    ? '#f87171'
+                    : '#4ade80',
               }}
             >
               {displayPoints > 0 ? '+' : ''}
@@ -262,6 +273,8 @@ const SuggestedComment: React.FC<SuggestedCommentProps> = ({
       <div
         style={{
           display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'flex-end',
           gap: 6,
           alignItems: 'center',
           padding: '4px 10px 8px',
@@ -281,6 +294,7 @@ const SuggestedComment: React.FC<SuggestedCommentProps> = ({
         <CPTooltip title="Dismiss this suggestion">
           <CPButton
             size="small"
+            small={true}
             cpType="secondary"
             icon={isRejecting ? <LoadingOutlined /> : <CloseOutlined />}
             onClick={handleReject}
@@ -292,6 +306,7 @@ const SuggestedComment: React.FC<SuggestedCommentProps> = ({
         <CPTooltip title="Accept and create a real comment">
           <CPButton
             size="small"
+            small={true}
             cpType="primary"
             icon={isAccepting ? <LoadingOutlined /> : <CheckOutlined />}
             onClick={handleAccept}

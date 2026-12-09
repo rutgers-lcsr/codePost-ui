@@ -27,6 +27,11 @@ declare module '../types/CodeConsole.types' {
   }
 }
 import { LOCAL_SETTINGS } from '../components/utils/LocalSettings';
+import layoutVars from '../styles/layout/_layoutVars';
+
+// Icon rail (50) + open side panel (300) + the code area's minimum width. On a narrower window the
+// open panel pushes the code and comments off-screen, so the console starts with it closed.
+const SIDE_PANEL_FITS_FROM = 350 + layoutVars.minWidths.grade;
 
 /**
  * Zustand store for CodeConsole state management.
@@ -220,7 +225,7 @@ const getInitialState = (): ICodeConsoleState => ({
   showCustomCommentExplorer: false,
   showHelpModal: false,
   panelType: PANEL_TYPE.FILE,
-  activeSiderKey: 'file-menu',
+  activeSiderKey: window.innerWidth < SIDE_PANEL_FITS_FROM ? null : 'file-menu',
   hideGrades: false,
   executionResults: {},
   aiEnabled: false,

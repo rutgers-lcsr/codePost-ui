@@ -14,6 +14,7 @@ import { useFileExecutionAsync } from '../../../hooks/useFileExecutionAsync';
 import { ConsoleThemeContext, consoleThemes } from '../../../styles/abstracts/_console-theme-context';
 import { File as FileUtil, type FileType } from '../../../utils/file';
 import { colors } from '../../../theme/colors';
+import { ORANGE_TAG } from '../../../theme/tagStyles';
 import { ExecutionResult } from '../../../utils/fileExecution';
 import { FileExecutionModal } from './FileExecutionModal';
 
@@ -214,7 +215,7 @@ export const ExecuteFileButton: React.FC<ExecuteFileButtonProps> = ({
           >
             <Tag
               icon={<ClockCircleOutlined />}
-              color={isDarkTheme ? undefined : 'gold'}
+              // antd's gold preset is 2.8:1 on its own tint
               style={
                 isDarkTheme
                   ? {
@@ -222,7 +223,7 @@ export const ExecuteFileButton: React.FC<ExecuteFileButtonProps> = ({
                       borderColor: '#d89614',
                       color: '#ffd666',
                     }
-                  : undefined
+                  : ORANGE_TAG
               }
             >
               {`Cached${canWrite ? ` ${formatCachedTime(cachedInfo.executedAt)}` : ''}`}

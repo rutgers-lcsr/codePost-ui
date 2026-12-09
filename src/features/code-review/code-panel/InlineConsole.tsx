@@ -161,7 +161,7 @@ const InlineConsole: React.FC<InlineConsoleProps> = ({ file, readOnly = false })
                       padding: '4px 16px',
                       backgroundColor: '#2d2d2d',
                       borderBottom: '1px solid #3e3e3e',
-                      fontSize: '11px',
+                      fontSize: '12px',
                       color: '#999',
                     }}
                   >
@@ -188,7 +188,7 @@ const InlineConsole: React.FC<InlineConsoleProps> = ({ file, readOnly = false })
                       padding: '4px 16px',
                       backgroundColor: '#2d2d2d',
                       borderBottom: '1px solid #3e3e3e',
-                      fontSize: '11px',
+                      fontSize: '12px',
                       color: '#999',
                     }}
                   >
@@ -215,7 +215,7 @@ const InlineConsole: React.FC<InlineConsoleProps> = ({ file, readOnly = false })
                       padding: '4px 16px',
                       backgroundColor: '#2d2d2d',
                       borderBottom: '1px solid #3e3e3e',
-                      fontSize: '11px',
+                      fontSize: '12px',
                       color: '#999',
                     }}
                   >

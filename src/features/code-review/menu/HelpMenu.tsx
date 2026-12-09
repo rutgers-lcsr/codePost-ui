@@ -6,8 +6,17 @@ import { ConsoleThemeContext, consoleThemes } from '../../../styles/abstracts/_c
 import shortcuts from '../keyboard_shortcuts';
 import { IShortcutCategory } from '../KeyboardShortcuts';
 import { usePermissionsStore, selectCaps } from '../../../stores/usePermissionsStore';
+import { OS, getOperatingSystem, osControlKey } from '../../../components/core/operatingSystem';
 
 const { Title, Paragraph, Text } = Typography;
+
+// The shortcut list names keys by token; show what is printed on this user's keyboard
+const KEY_LABELS: Record<string, string> = { SHIFT: 'Shift', ENTER: 'Enter', ESCAPE: 'Esc', UP: '↑', DOWN: '↓' };
+const keyLabel = (key: string) => {
+  if (key === 'COMMAND') return osControlKey();
+  if (key === 'ALT') return getOperatingSystem() === OS.MAC ? '⌥' : 'Alt';
+  return KEY_LABELS[key] ?? (key.length === 1 ? key.toUpperCase() : key);
+};
 
 export const HelpMenuTitle = () => {
   return (
@@ -74,11 +83,17 @@ const HelpMenu = () => {
             <Descriptions column={1} size="small">
               {category.shortcuts.map((shortcut, sIndex) => (
                 <Descriptions.Item key={sIndex} label={<span style={{ color: theme.text }}>{shortcut.name}</span>}>
-                  {shortcut.keys.map((k, kIndex) => (
-                    <Text code key={kIndex} style={{ color: theme.text }}>
-                      {k}
-                    </Text>
-                  ))}
+                  {shortcut.keys.map((k, kIndex) =>
+                    k === 'SLASH' ? (
+                      <span key={kIndex} style={{ color: theme.text, margin: '0 4px' }}>
+                        or
+                      </span>
+                    ) : (
+                      <Text code key={kIndex} style={{ color: theme.text }}>
+                        {keyLabel(k)}
+                      </Text>
+                    ),
+                  )}
                 </Descriptions.Item>
               ))}
             </Descriptions>
