@@ -371,7 +371,7 @@ example().catch(console.error);
 
 ## submissionsList
 
-> Array&lt;Submission&gt; submissionsList(assignment, id)
+> Array&lt;Submission&gt; submissionsList(assignment, id, compact)
 
 Grab submissions corresponding to students in a section
 
@@ -401,6 +401,8 @@ async function example() {
     assignment: 56,
     // number | A unique integer value identifying this section.
     id: 56,
+    // string | If set to \'1\', return submissions without nested file data. (optional)
+    compact: compact_example,
   } satisfies SubmissionsListRequest;
 
   try {
@@ -417,10 +419,11 @@ example().catch(console.error);
 
 ### Parameters
 
-| Name           | Type     | Description                                      | Notes                     |
-| -------------- | -------- | ------------------------------------------------ | ------------------------- |
-| **assignment** | `number` |                                                  | [Defaults to `undefined`] |
-| **id**         | `number` | A unique integer value identifying this section. | [Defaults to `undefined`] |
+| Name           | Type     | Description                                                           | Notes                                |
+| -------------- | -------- | --------------------------------------------------------------------- | ------------------------------------ |
+| **assignment** | `number` |                                                                       | [Defaults to `undefined`]            |
+| **id**         | `number` | A unique integer value identifying this section.                      | [Defaults to `undefined`]            |
+| **compact**    | `string` | If set to \&#39;1\&#39;, return submissions without nested file data. | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 

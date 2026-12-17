@@ -10,7 +10,7 @@ order: 20
 
 Stay up to date with new features, improvements, and fixes in codePost.
 
-> **Versions**: 0.1.0 → 3.0.0 → 3.1.0 → 3.1.1 → 3.2.0 → 3.3.0 → 3.4.0 → 4.0.0 → 4.1.0 → 4.2.0 → 4.3.0 → 4.4.0 (current)
+> **Versions**: 0.1.0 → 3.0.0 → 3.1.0 → 3.1.1 → 3.2.0 → 3.3.0 → 3.4.0 → 4.0.0 → 4.1.0 → 4.2.0 → 4.3.0 → 4.4.0 → 4.5.1 (current)
 
 ---
 
@@ -32,7 +32,7 @@ Stay up to date with new features, improvements, and fixes in codePost.
 
 ---
 
-## Unreleased — New Homepage & Instructor Quickstart
+## v4.5.1 — New Homepage, Instructor Quickstart & Faster Grading Pages
 
 ### New: a homepage that describes codePost today
 
@@ -52,6 +52,9 @@ another school can host codePost itself. The Scholarship and About pages are gon
 
 ### Fixed
 
+- The grader **View All** and **Sections** pages load much faster on large assignments. They used to
+  download every student's files just to list submissions, which on big final projects could make
+  codePost slow or unavailable for everyone.
 - **Cloning a course** no longer makes two copies of every assignment. Cloning from a course you are
   not on the staff of is refused with a reason instead of quietly creating an empty course.
 - **Add assignment**: answering **Yes** to "submit right away" now creates the assignment as
