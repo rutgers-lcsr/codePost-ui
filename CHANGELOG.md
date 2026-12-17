@@ -14,6 +14,14 @@ The format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Create Release Branch** commits the version bump on the release branch:
+  `scripts/bump-version.mjs` sets `package.json` / `package-lock.json`, turns `[Unreleased]` into
+  `[<version>] — <title>` and updates the in-app changelog. New inputs: `bump` (patch/minor/major from
+  the latest tag) and `title`. codePost-api's release workflow can trigger it with the same version.
+  It opens a PR from the release branch back into main.
+
 ## [4.5.1] — API Memory Fixes
 
 ### Fixed

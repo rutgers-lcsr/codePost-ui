@@ -63,6 +63,25 @@ npm run analyze
 - **Error boundaries**: Class component `ErrorBoundary` in `src/components/core/ErrorBoundary.tsx`. Two variants: `'app'` (top-level) and `'codepanel'` (per-file in code review). New page-level views should be wrapped.
 - **Tests**: Use `@testing-library/react` + `@testing-library/user-event`. Accessibility tests use `vitest-axe`. Test files go in `__tests__/` directories or co-locate as `*.test.tsx`.
 
+## Versioning & Releases
+
+- **Every change users, instructors or operators can notice adds a line under `## [Unreleased]` in
+  `CHANGELOG.md`** (`### Added` / `### Changed` / `### Fixed`) in the same PR. User-facing changes
+  also go in the in-app changelog (`src/docs/content/changelog.md`, the `## Unreleased — …` section).
+- **Before finishing any change, decide whether it needs a version bump and tell the user which
+  one** — don't bump silently, and don't skip the question. codePost-ui and codePost-api share
+  version numbers.
+  - **patch** (`x.y.Z`): bug fixes, performance, copy and styling fixes.
+  - **minor** (`x.Y.0`): new pages, features or settings.
+  - **major** (`X.0.0`): breaking changes, e.g. removed workflows or a required API major.
+- **Never hand-edit version numbers.** `node scripts/bump-version.mjs X.Y.Z "Title"` sets
+  `package.json` and `package-lock.json`, turns `[Unreleased]` into `[X.Y.Z] — Title`, and updates
+  the in-app changelog's Versions line and Unreleased heading. Releases normally run it through the
+  **Create Release Branch** workflow, which codePost-api's release workflow also triggers. Regression
+  net: `scripts/__tests__/bump-version.test.mjs` fails if the versions disagree.
+- **Commit messages are Conventional Commits** (`fix(scope): …`, `feat: …`, release commits
+  `chore(release): X.Y.Z`), enforced by commitlint.
+
 ## Important Gotchas
 
 - **Never edit `src/api-client/`** — it's auto-generated with `@ts-nocheck`. Changes will be lost on next regeneration.
