@@ -73,7 +73,7 @@ class ViewAllDetailPanel extends Component<IViewAllProps, IViewAllState> {
     const loadErrors: string[] = [];
 
     try {
-      const submissionsResponse = await assignmentsApi.submissionsList({ id: this.props.assignment.id });
+      const submissionsResponse = await assignmentsApi.submissionsList({ id: this.props.assignment.id, compact: '1' });
       const submissions = Array.isArray(submissionsResponse)
         ? submissionsResponse
         : (submissionsResponse.results ?? []);
