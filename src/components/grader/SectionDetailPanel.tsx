@@ -114,6 +114,7 @@ class SectionDetailPanel extends Component<IProps, IState> {
         const submissions = await sectionsApi.submissionsList({
           id: section.id,
           assignment: this.props.assignment.id,
+          compact: '1',
         });
         this.loadHistories(submissions);
 

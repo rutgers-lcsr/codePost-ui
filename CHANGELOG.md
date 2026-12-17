@@ -22,8 +22,15 @@ The format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0
   the latest tag) and `title`. codePost-api's release workflow can trigger it with the same version.
   It opens a PR from the release branch back into main.
 
+## [4.5.1] — API Memory Fixes
+
 ### Fixed
 
+- The grader **View All** page and the **Sections** pages requested full submission lists, so the
+  API serialized every file's contents (binaries as base64) for the whole assignment, which the
+  pages then ignored. For a large final project that cost several GB of API memory per request, and
+  the section detail page sends one request per section at once. They now pass `compact=1`. Needs
+  codePost API 4.5.1, which adds `compact` to `GET /sections/{id}/submissions/`.
 - `POST /courses/` with `cloneFrom` now answers 400 when the source course does not exist or
   the caller is not on its staff. It used to log a warning and return an empty course, which
   read as a clone that had worked.

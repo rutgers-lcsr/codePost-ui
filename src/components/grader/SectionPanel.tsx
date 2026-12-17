@@ -69,6 +69,7 @@ class SectionPanel extends React.Component<IProps, IState> {
         toRet[assn.id] = await sectionsApi.submissionsList({
           id: section.id,
           assignment: assn.id,
+          compact: '1',
         });
       }
 
