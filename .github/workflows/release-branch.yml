@@ -2,26 +2,42 @@
 #
 # Create Release Branch (UI)
 #
-# Manually triggered. Cuts a release/<version> branch from main.
-# Auto-detects the next minor version from the latest git tag, or accepts
-# a manual version input.
+# Cuts a release/<version> branch from main and commits the version bump on it
+# (scripts/bump-version.mjs: package.json, package-lock.json, CHANGELOG.md's
+# [Unreleased] section and the in-app changelog). Triggered two ways:
+#
+#   1. Manually (workflow_dispatch): the version is the latest git tag bumped by the
+#      `bump` input, or the `version` input.
+#   2. By codePost-api's "Create Release Branch" (repository_dispatch `release-cut`),
+#      with the API's version and title, so both repos cut the same version.
+#
+# It then opens a PR from release/<version> back into main so main carries the new version.
 #
 # After running this workflow:
-#   1. CI tests run automatically on the new release/* branch
+#   1. Run CI on the release branch if it did not start (pushes made with
+#      GITHUB_TOKEN do not trigger other workflows)
 #   2. When ready, deploy to production via "Deploy Production with Docker"
-#      with ref=release/<version> and version=<version>
-#
-# Run this workflow for BOTH codePost-api and codePost-ui when preparing
-# a coordinated release.
+#      with ref=release/<version>
+#   3. Merge the "chore(release): <version>" PR into main
 
 name: Create Release Branch
 
 on:
   workflow_dispatch:
     inputs:
+      bump:
+        description: 'Which part of the latest tag to bump (ignored when version is set)'
+        type: choice
+        options: [minor, patch, major]
+        default: minor
       version:
-        description: 'Release version (e.g., 3.3.0). Leave empty to auto-detect from latest tag.'
+        description: 'Exact release version (e.g., 3.3.0). Overrides bump.'
         required: false
+      title:
+        description: 'Changelog title (e.g., API Memory Fixes)'
+        required: false
+  repository_dispatch:
+    types: [release-cut]
 
 concurrency:
   group: release-branch-ui
@@ -33,6 +49,11 @@ jobs:
     runs-on: testing-codepost
     permissions:
       contents: write
+      pull-requests: write
+    env:
+      INPUT_BUMP: ${{ github.event.inputs.bump }}
+      INPUT_VERSION: ${{ github.event.inputs.version || github.event.client_payload.version }}
+      INPUT_TITLE: ${{ github.event.inputs.title || github.event.client_payload.title }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -42,28 +63,62 @@ jobs:
       - name: Determine version
         id: version
         run: |
-          if [ -n "${{ github.event.inputs.version }}" ]; then
-            echo "version=${{ github.event.inputs.version }}" >> "$GITHUB_OUTPUT"
+          if [ -n "$INPUT_VERSION" ]; then
+            VERSION="$INPUT_VERSION"
           else
             LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
-            VERSION=${LATEST_TAG#v}
-            IFS='.' read -r MAJOR MINOR PATCH <<< "$VERSION"
-            NEXT_MINOR=$((MINOR + 1))
-            echo "version=${MAJOR}.${NEXT_MINOR}.0" >> "$GITHUB_OUTPUT"
+            IFS='.' read -r MAJOR MINOR PATCH <<< "${LATEST_TAG#v}"
+            case "$INPUT_BUMP" in
+              major) VERSION="$((MAJOR + 1)).0.0" ;;
+              patch) VERSION="${MAJOR}.${MINOR}.$((PATCH + 1))" ;;
+              *)     VERSION="${MAJOR}.$((MINOR + 1)).0" ;;
+            esac
           fi
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Version must look like 1.2.3, got '${VERSION}'"
+            exit 1
+          fi
+          if git ls-remote --exit-code --heads origin "release/${VERSION}" > /dev/null; then
+            echo "::error::release/${VERSION} already exists"
+            exit 1
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
-      - name: Create release branch
+      - name: Create release branch with the version bump
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          git checkout -b release/${{ steps.version.outputs.version }}
-          git push origin release/${{ steps.version.outputs.version }}
+          git checkout -b "release/${VERSION}"
+          node scripts/bump-version.mjs "$VERSION" "$INPUT_TITLE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore(release): ${VERSION}"
+          git push origin "release/${VERSION}"
+
+      # curl rather than `gh` — the testing-codepost runner has no gh CLI.
+      - name: Open PR back into main
+        continue-on-error: true
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          body=$(node -e 'const v = process.env.VERSION; console.log(JSON.stringify({title: `chore(release): ${v}`, head: `release/${v}`, base: "main", body: `Brings the ${v} version bump and changelog cut from release/${v} back into main.`}))')
+          curl -sS --fail-with-body -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${{ github.repository }}/pulls" -d "$body"
 
       - name: Summary
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          echo "## Release branch created" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "Branch: \`release/${{ steps.version.outputs.version }}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "Created from: \`main\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "**Next steps:**" >> "$GITHUB_STEP_SUMMARY"
-          echo "1. Test on the release branch" >> "$GITHUB_STEP_SUMMARY"
-          echo "2. Deploy to production via the **Deploy Production** workflow with \`ref: release/${{ steps.version.outputs.version }}\`" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## Release branch created"
+            echo ""
+            echo "Branch: \`release/${VERSION}\` (from \`main\`, with the version bump committed)"
+            echo ""
+            echo "**Next steps:**"
+            echo "1. Test on the release branch"
+            echo "2. Deploy to production via the **Deploy Production** workflow with \`ref: release/${VERSION}\`"
+            echo "3. Merge the \`chore(release): ${VERSION}\` PR into main"
+          } >> "$GITHUB_STEP_SUMMARY"
