@@ -15,7 +15,7 @@ name: Perform Codepost UI Tests
 
 on:
   push:
-    branches: [main, 'release/*']
+    branches: [main, 'release/*', test]
   pull_request:
     branches: [main]
   workflow_call:
